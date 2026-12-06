@@ -18,8 +18,9 @@ Keep credentials, Wi-Fi details, and personal network information out of this fi
 - Nothing in this repository has been built or tested. There is no firmware yet.
 - **Confirmed** 2026-12-06: the owner published this repository publicly on GitHub
   (`main` at `cf97ac2`). The owner then approved CC BY-NC-SA 4.0 for the non-model
-  content; [LICENSE](./LICENSE) (unmodified CC legal code) was added locally the same
-  day and was not yet pushed. The models keep their authors' licenses.
+  content; [LICENSE](./LICENSE) (unmodified CC legal code) was pushed the same day
+  (`f4e15c8`). The models keep their authors' licenses.
+- **User-reported** 2026-12-06: all printed parts dry-fit without issue; arms and rings not yet mounted.
 
 ## Project decisions (all user-reported, 2026-12-06)
 
@@ -49,8 +50,9 @@ Every model origin used, including lineage credits and candidates, is listed in 
 | [laszlodaniel/ModularHydroponicTowerGarden](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) | Upstream Arduino controller, PCB files, Windows GUI | **Confirmed** 2026-12-06 (GPL-3.0; 38 commits at the time). Nothing copied |
 | [Printables 669456](https://www.printables.com/model/669456-modular-hydroponic-tower-garden) | chrisebryan's repost | Source of the hose and thermistor-mount figures below (search snippets only) |
 
-Measured dimensions, M3 lugs, ring/arm geometry, cup variants, the fruit-basket fit, and other
-candidate models: [PRINTED-PARTS.md](./PRINTED-PARTS.md). The listing says any pump works.
+Measured dimensions, M3 lugs, ring/arm geometry, cup variants, dispenser cross-sections, the fruit-basket
+fit, and other candidate models: [PRINTED-PARTS.md](./PRINTED-PARTS.md). Every file's size is in
+[MODEL-DIMENSIONS.md](./MODEL-DIMENSIONS.md); check it before re-measuring. The listing says any pump works.
 `holeplug-cableslot.stl` / `taponcable.stl` may be cable pass-throughs (inferred from names);
 consider them for sensor-cable routing.
 
@@ -153,14 +155,15 @@ and cameras photographing plants every 30 minutes. No pH/EC sensing is listed.
 - Pump model, flow rate, hose size, and head height; whether it supports PWM.
 - Number of towers per reservoir and the layout under the lights.
 - Light type, mounting, schedule owner (see architecture note): an LED ring on the 3-way's lugs,
-  vertical/overhead lights, or both. The 4-way has no lugs (user-reported).
+  vertical/overhead lights, or both. The 4-way has no lugs (user-reported). Which dispenser to print.
 - Bucket attachment: local-only bulkhead or glued `module_adapter`; sensor-cable/pump-hose routing.
 - Whether to buy Atlas EZO or build the pH/EC chain from cheaper parts.
 
 ## Build plan
 
-- [ ] Print the dispenser, lid and 4-way cups; dry-fit modules in the bulkhead
-  ([PRINTED-PARTS.md](./PRINTED-PARTS.md)).
+- [x] Dry-fit the printed modules in the bulkhead (user-reported 2026-12-06).
+- [ ] Water-test the printed `external_01` dispenser, with and without a stream breaker; print the internal
+  dispenser and lid only if it fails; print the remaining cups or caps ([PRINTED-PARTS.md](./PRINTED-PARTS.md)).
 - [ ] Leak-test the printed tower with any pump on a simple outlet timer.
 - [ ] Start seedlings.
 - [ ] ESP32 core: pump, floats, temperatures, leak input, Home Assistant alerts.
@@ -172,6 +175,8 @@ and cameras photographing plants every 30 minutes. No pH/EC sensing is listed.
 - 2026-12-06 (checked): three Printables sheets confirmed authors and CC BY-NC-SA 4.0;
   STL bounding boxes, lug, ring/arm, cup and basket-fit geometry were measured with short numpy
   scripts (not retained); results in PRINTED-PARTS.md. No part has been test-fitted.
+  Later that day: every model file's bounding box went into MODEL-DIMENSIONS.md; dispenser water paths,
+  stream-breaker fits and the filter-mesh position were inferred from cross-sections, not tested.
   MakerWorld terms were confirmed only from forum quotes/third-party summary (official page: HTTP 403).
   Re-check the official license before ever redistributing that model.
 - 2026-12-06 (checked): model lineage for the README was read from the 895673, 502451, 1193444

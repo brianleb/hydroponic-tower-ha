@@ -13,37 +13,84 @@ Nothing below has been test-fitted unless stated. This is not a live inventory.
 | 4-way planting module | 1 | **Without** M3 lugs; the owner's sliced project names `4-way_planting_module_hollow_without_m3` |
 | `Plant & LED Support` rings and arms | not stated | |
 | 40 mm spacer, `filling_cap` | 1 each | No `filling_module` printed |
+| `dispenser_module_external_01` | 1 | Reported later on 2026-12-06; the version with side slots. **User-observed:** its top connector looks like a standard quick-disconnect fitting, so water enters from the top |
+| `Others/filtration_mesh_remix.3mf` | 1 | Hex-grid filter disc that locks into the standard grooves; identified by the owner later on 2026-12-06 (estimated 10-20 mm tall; the model is 7.5 mm) |
+| `stream_breaker` and `stream_breaker_no-glue` | 1 each | Printing on 2026-12-06: the owner's gcode (sliced 15:45, about 1 h 21 min) holds both on one plate |
 | `jiffy-7_41_pot` net cups | 4 | Standard-length cup |
 
 Undecided at that date: the fruit support (owner planned 4), the top lid, and light mounts.
+**User-reported** 2026-12-06: every printed part fits without issue in a dry fit; the arms and rings
+have not been mounted yet. Seven pot sockets (3 + 4) but four cups, so three sockets need cups or caps.
 Printer, from the owner's slicer project: Flashforge AD5X, 220 x 220 x 220 mm, 0.4 mm nozzle, PETG.
 
 ## Proposed next prints (not built)
 
-1. `Dispenser/dispenser_module_internal.stl` plus `stream_breaker.stl` (or `_no-glue`): the top
-   distributor. Nothing printed so far spreads water across the module tops.
-2. `Dispenser/lid_without_holes.stl` (or `lid.stl`, which adds diamond side windows). General
-   knowledge: light reaching the nutrient path encourages algae, so the closed lid is the safer default.
-3. Four `Cups/jiffy-7_41_pot_for_4-5-way_planting_module.stl` for the 4-way (dry-fit a standard cup first).
-   The three standard cups suit the 3-way, leaving one spare.
+1. Water-test the printed `external_01` first (it probably needs no lid), with and without the plain
+   `stream_breaker` pressed onto its bell (see Stream breakers below). If the top cups still stay dry
+   (the stream misses the roots), print `Dispenser/dispenser_module_internal.stl`; the `_no-glue` breaker suits it.
+2. Only with the internal dispenser: `Dispenser/lid_without_holes.stl` (`lid.stl` adds side windows).
+   General knowledge: light reaching the nutrient path encourages algae, so the closed lid is safer.
+3. Three more cups (or `blank_cap` for sockets left empty). The standard cups dry-fit, so the shorter
+   `_for_4-5-way_planting_module` variant is not needed unless a cup hits the internal water path.
 4. Ring lighting on the 3-way, if chosen: 3 arms plus 6 `ring` segments (see geometry below).
 5. Optional: `Modules/filling_module.stl` (refill port and 5 mm probe mount; the printed `filling_cap`
    belongs there), and one fruit basket = 3 printed parts.
 
-Proposed stack, bottom to top: bucket and bulkhead, optional 40 mm spacer with fruit basket, modules,
-dispenser, lid. Place the 3-way where the ring light is wanted. Undecided: whether one LED ring is enough
-light; peppers need far more than herbs (general knowledge).
+Proposed stack, bottom to top: bucket and bulkhead, filter mesh (position inferred, see below), optional
+40 mm spacer with fruit basket, modules, dispenser, lid (internal dispenser only). Place the 3-way where
+the ring light is wanted. Undecided: whether one LED ring is enough light; peppers need far more than
+herbs (general knowledge).
 
 ## Geometry findings (measured 2026-12-06)
 
-**Tower dimensions.** Planting modules, spacers, dispensers and filling module are 114.9-115.0 mm in
-diameter (listed as 115 mm); height with interlock is 136.5 mm for the 120 mm class. Footprints:
-1-way 127.8 x 179.5, 2-way 163.7 x 181.7, 3-way 199.6 x 181.7, 4-way 217.1 x 217.1 mm
-(nearly fills a 220 mm bed); filling module 114.9 x 192.0 mm; `module_adapter.stl` 127 x 127 x 20 mm;
-`waterpump_hose_adapter.stl` 20.6 mm diameter x 45 mm; `lid`, `lid_without_holes` and the 40 mm spacer
-are 115 x 56.5 mm. These include cup lips and interlocks, so they are not inside diameters.
+**Tower dimensions.** Per-file sizes: [MODEL-DIMENSIONS.md](./MODEL-DIMENSIONS.md). Modules, spacers,
+dispensers, lids and filling module are 114.9-115.0 mm across (listed as 115 mm); the 4-way's 217.1 mm
+footprint nearly fills a 220 mm bed.
 Repost snippets (**not measured**): ID 107 mm, wall 4 mm, pot tray clear ID 53.5 mm, 2" net pots fit,
 silicone hose ID 10 mm fixed / OD 18 mm maximum, 5 mm 10k thermistor mount in the filling module.
+
+**Dispenser options (cross-sections, 2026-12-06).** The download sheet only lists file names, so the
+water-path readings below are **inferred from geometry**, not confirmed by the author or a water test.
+All four dispensers are 56.5 mm tall, the same as the 40 mm spacer and both lids.
+- `dispenser_module_internal`: about 60 drip holes in three rings in the floor. A 7 mm bore rises
+  from the floor and widens through a cone into a cup (37 mm inside, 45 mm outside) whose rim is about
+  39 mm up, so the hose likely comes up through the tower's core and water overflows the cup onto the
+  drip floor. Needs a lid on top.
+- `dispenser_module_external_02`: the same drip floor, with a hollow dome about 52 mm tall in place
+  of the tube; the feed direction is unclear. Needs a lid on top.
+- `dispenser_module_external_01` (**printed**, user-reported): no drip floor. A roof covers it from
+  about 21 to 55 mm radius. Its core is the internal dispenser's core upside down: a 7 mm bore runs from
+  the top down to about 35 mm and opens into a bell (37 mm inside, 45 mm outside), open at about 18 mm up;
+  around the bore at the top is a shallow open basin (about 6-21 mm radius). The owner sees a
+  quick-disconnect-like inlet on top. So it likely works as its own lid, and water leaves as one
+  central stream rather than a spread. This version has six narrow side slots (60 degrees apart, 16.5-51.5 mm up)
+  that `_without_holes` lacks; they may let light in.
+- `cone_module`: a 107.5 mm funnel ending in a central spout, with three outside tabs with holes
+  (135 mm across). It is not tower-diameter, so it is likely a collector or base part, not a top dispenser.
+- Candidates 5890740/2403922 use no dispenser: each of their modules carries a hose guide and
+  distributor, and 5890740's lid holds the hose with a 1/2" FPT fitting.
+
+**Stream breakers (measured 2026-12-06, not test-fitted).** `stream_breaker` is a 30.9 mm disc, 4 mm
+thick, with three arms 120 degrees apart that bend 90 degrees into legs about 15 mm long; the legs'
+inner faces are 44.6 mm apart. `_no-glue` adds a solid post 30 mm across and 39 mm long on the disc's
+other face (63 mm overall). Inference: the legs clamp snugly around the 45 mm cup (internal) or bell
+(`external_01`), and the disc caps the 37 mm opening, so water leaves through the gaps between the legs
+instead of as one stream. On the internal dispenser, gravity seats the breaker on the cup. If parts
+stack at a 40 mm pitch (see [MODEL-DIMENSIONS.md](./MODEL-DIMENSIONS.md)), the `_no-glue` post stops
+about 5-10 mm under the lid roof, so a pumped jet cannot lift the legs off the cup, which is likely
+why it needs no glue. On `external_01` the breaker hangs below the bell, so only the plain version
+suits it, held by the press fit or glued; the post would point down into the module below.
+
+**Filter mesh (`filtration_mesh_remix.3mf`, measured 2026-12-06).** A hex grid (cells roughly 6 mm,
+read from a render) 2-2.5 mm thick under a holder ring; 106 x 104 x 7.5 mm overall. The rim spans
+47-53 mm radius, matching the modules' plug band, and the owner reports it locks into the standard
+grooves. A centre hole 18-20 mm across matches the 18 mm maximum hose OD in the repost notes.
+Inference from the name and shape: it sits at the bottom of the stack and keeps roots and media out
+of the bucket and pump, with the internal dispenser's feed hose passing through the centre hole.
+With `external_01` the hose runs outside, so the hole only passes water (and possibly roots).
+The download sheet lists the file with no instructions or separate author; its 3MF title is
+"Filtration Mesh Hydroponic Tower v2". `filtration_mesh_holder_01`/`_02` are three-spoke frames for
+a separate mesh, not grids.
 
 **M3 lugs.** The `_hollow` modules carry lugs between the pot sockets that `_hollow_without_m3` lacks:
 3-way at 30/150/270 degrees (pots at 90/210/330), 4-way at 45/135/225/315 (pots at 0/90/180/270),

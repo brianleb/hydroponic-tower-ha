@@ -19,6 +19,8 @@ This project was drafted with AI assistance.
   build plan.
 - [PRINTED-PARTS.md](./PRINTED-PARTS.md): print inventory, proposed next prints,
   measured part geometry and fit notes, and other candidate models.
+- [MODEL-DIMENSIONS.md](./MODEL-DIMENSIONS.md): measured bounding-box size of
+  every model file.
 - [models/](./models/): third-party 3D model files for the tower, redistributed
   unmodified under CC BY-NC-SA 4.0.
 - [ATTRIBUTION.md](./ATTRIBUTION.md): authors, sources, and licenses for the
@@ -38,7 +40,7 @@ Per-file details: [ATTRIBUTION.md](./ATTRIBUTION.md); what is printed: [PRINTED-
 
 | Model | Author | License | Used for | Files here |
 |---|---|---|---|---|
-| [Modular Hydroponic Tower Garden](https://www.printables.com/model/895673-modular-hydroponic-tower-garden) (Printables 895673) | ekoscape | CC BY-NC-SA 4.0 | Planting and filling modules, spacers, dispenser, lid, caps, net cups, plant/LED support arms and rings | [models/ekoscape-modular-hydroponic-tower-garden](./models/ekoscape-modular-hydroponic-tower-garden/) |
+| [Modular Hydroponic Tower Garden](https://www.printables.com/model/895673-modular-hydroponic-tower-garden) (Printables 895673) | ekoscape | CC BY-NC-SA 4.0 | Planting and filling modules, spacers, dispenser, stream breakers, lid, caps, net cups, filter mesh (`filtration_mesh_remix.3mf`; the download sheet names no separate author), plant/LED support arms and rings | [models/ekoscape-modular-hydroponic-tower-garden](./models/ekoscape-modular-hydroponic-tower-garden/) |
 | [Better 5-way pot and module](https://www.printables.com/model/502451-modular-hydroponic-tower-garden-better-5-way-pot-a) (Printables 502451) | suit | CC BY-NC-SA 4.0 | Alternative 5-way module and pots | [models/suit-better-5-way-pot-and-module](./models/suit-better-5-way-pot-and-module/) |
 | [Fruit/Berries Basket Attachment for Hydroponic Tower](https://www.printables.com/model/1193444-fruitberries-basket-attachment-for-hydroponic-towe) (Printables 1193444) | Asayhem | CC BY-NC-SA 4.0 | Clamp-on fruit/berry basket | [models/asayhem-fruit-berries-basket](./models/asayhem-fruit-berries-basket/) |
 | [Hydroponic Tower Bucket Bulkhead Fitting](https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting) (MakerWorld 524581) | R4C3R_XIII | Standard Digital File License | Mounts the tower on a 5-gallon bucket | Not included; its license forbids redistribution ([local-only/README.md](./local-only/README.md)) |
