@@ -1,0 +1,18 @@
+# ESPHome build output and secrets
+.esphome/
+**/secrets.yaml
+!**/secrets.example.yaml
+
+# Local environments and credentials
+.venv/
+.venv-*/
+__pycache__/
+.env
+.env.*
+!.env.example
+*.log
+
+# Third-party model and slicer files; check each license before committing any
+*.stl
+*.3mf
+*.gcode
