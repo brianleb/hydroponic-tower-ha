@@ -12,7 +12,24 @@ __pycache__/
 !.env.example
 *.log
 
-# Third-party model and slicer files; check each license before committing any
+# 3D model files are ignored by default so a stray file is never published.
+# Only models/ is for redistributable files, and only after their license has
+# been checked and recorded in ATTRIBUTION.md.
 *.stl
 *.3mf
+*.step
+*.stp
+!models/**/*.stl
+!models/**/*.3mf
+!models/**/*.step
+
+# Sliced output is generated and printer-specific
 *.gcode
+
+# Vendor and download-page PDFs (Printables download sheets, datasheets)
+*.pdf
+
+# Files that may not be redistributed (for example MakerWorld's Standard Digital
+# File License). Kept on disk only; local-only/README.md says where they came from.
+local-only/*
+!local-only/README.md

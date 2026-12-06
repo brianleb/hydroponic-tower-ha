@@ -34,25 +34,40 @@ Keep credentials, Wi-Fi details, and personal network information out of this fi
 
 ## Source designs
 
+Model files are in [models/](./models/); licenses and authors are in
+[ATTRIBUTION.md](./ATTRIBUTION.md). **Confirmed** 2026-12-06 from the Printables
+download sheets the owner supplied (the web pages themselves return HTTP 403).
+
 | Source | What it is | Status |
 |---|---|---|
-| [Printables 895673](https://www.printables.com/model/895673-modular-hydroponic-tower-garden) | The remix the owner printed from, apparently by "ekoscape" | **Unverified.** The page returned HTTP 403. Search snippets mention LED-support tower shells (3- and 4-way planting), a custom net cup, and a custom pot adapter for 260 mm |
-| [Thingiverse 3405964](https://www.thingiverse.com/thing:3405964) | Original tower design, linked from the upstream GitHub repo | **Unverified.** Returned HTTP 403 |
-| [laszlodaniel/ModularHydroponicTowerGarden](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) | Upstream Arduino controller, PCB files, Windows GUI | **Confirmed** 2026-12-06 (GPL-3.0; 38 commits at the time) |
-| [Printables 669456](https://www.printables.com/model/669456-modular-hydroponic-tower-garden) | A separate repost of the original (by "chrisebryan") | Dimensions below come from search snippets of this page, **not** the owner's remix; check them against the printed parts |
+| Printables 895673, ekoscape | Main tower set (69 files: modules, spacers, dispensers, cups, base adapters, custom base, plant/LED support, plugs, caps). A re-upload of chrisebryan's re-upload of the deleted Thingiverse original by boundarycondition | In `models/`. CC BY-NC-SA 4.0 |
+| Printables 502451, suit | Better 5-way pot and module (3MF/STEP). The author warns 5-way modules are tight: herbs only, no "full head of lettuce or a tomato plant" | In `models/`. CC BY-NC-SA 4.0 |
+| Printables 1193444, Asayhem | Clamp-on fruit/berry basket (3 parts, six M3 screws of 10 mm or longer, supports needed, 220x220 mm bed); sheet says it is primarily for strawberries | In `models/`. CC BY-NC-SA 4.0 |
+| MakerWorld 524581, R4C3R_XIII | Bucket bulkhead fitting that adapts the tower to a 5 gallon bucket without hardware | **Not in the repo.** Standard Digital File License forbids redistribution; files stay in `local-only/` |
+| [laszlodaniel/ModularHydroponicTowerGarden](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) | Upstream Arduino controller, PCB files, Windows GUI | **Confirmed** 2026-12-06 (GPL-3.0; 38 commits at the time). Nothing copied |
+| [Printables 669456](https://www.printables.com/model/669456-modular-hydroponic-tower-garden) | chrisebryan's repost | Source of the hose and thermistor-mount figures below (search snippets only) |
 
-Dimensions from the repost snippets (**unverified for the owner's remix**):
-planting module 115 mm outer diameter, 107 mm inner, 120 mm tall; spacer
-modules 40/80/120 mm; 4 mm walls; pot tray clear ID 53.5 mm; 2" net pots fit;
-silicone hose ID 10 mm fixed, OD 18 mm maximum; thermistor mount in the filling
-module takes a 5 mm cylindrical probe (10k thermistor). Listed modules: filling
-module with cap, 1- to 5-way planting modules, spacers, internal/external water
-dispensers, a cone module for external circulation, a lid, and a module adapter
-glued into the water tank's lid. The listing says any pump works.
+**Measured from the STL files, 2026-12-06** (bounding boxes, assumed mm; STLs
+carry no units): planting modules, spacers, dispensers and filling module are
+114.9-115.0 mm in diameter, matching the listed 115 mm. Module height with its
+interlock is 136.5 mm for the 120 mm class. Footprints: 1-way 127.8 x 179.5,
+2-way 163.7 x 181.7, 3-way 199.6 x 181.7, 4-way 217.1 x 217.1 mm (the 4-way
+nearly fills a 220 mm print bed); filling module 114.9 x 192.0 mm;
+`module_adapter.stl` 127 x 127 x 20 mm; `waterpump_hose_adapter.stl` 20.6 mm
+diameter x 45 mm. Bounding boxes include protrusions such as net-cup lips and
+interlocks, so they are not inside diameters.
 
-The upstream repository ships only the controller, PCB and GUI; model files are
-hosted on Thingiverse. Third-party model files are not stored in this repository
-(see `.gitignore`); check each model's license before committing any.
+From the repost snippets (**not measured**): inner diameter 107 mm, wall 4 mm,
+pot tray clear ID 53.5 mm, 2" net pots fit, silicone hose ID 10 mm fixed and
+OD 18 mm maximum, and a thermistor mount in the filling module for a 5 mm
+cylindrical probe (10k thermistor). The listing says any pump works.
+
+**Design hints from file names and sheets (not verified by printing):** the set
+includes `Plant & LED Support` (arm, ring, ringholes, M3 spacer and cover), which
+Asayhem's sheet describes as mounting points for plant supports and a circular
+lighting upgrade; and `holeplug-cableslot.stl` / `taponcable.stl`, which may be
+cable pass-throughs. Both matter for the lighting and sensor-cable decisions
+below.
 
 ## Why the upstream controller is not used
 
@@ -148,7 +163,13 @@ automatic disable on sensor failure or implausible readings.
 - Peppers need much stronger light than leafy greens and mount close to the
   lights; choose compact varieties.
 - Grape tomatoes in a 115 mm tower are plausible only for dwarf or micro
-  varieties with support. Hypothesis, not tested.
+  varieties with support. Hypothesis, not tested. The author of the 5-way remix
+  (**confirmed** from the model sheet) says 5-way modules are too tight for a
+  full lettuce head or a tomato plant; the 2-, 3- and 4-way modules have more
+  room per plant, but that is not tested either.
+- Asayhem's clamp-on basket exists to hold fruit or berries on the tower
+  (designed mainly for strawberries per the sheet); whether it suits peppers or
+  tomatoes is untested. It needs supports when printing and six M3 screws.
 - A 5-gallon bucket loses water and nutrients quickly with fruiting plants, and
   fruiting crops want different nutrients and a higher EC than herbs. A second
   reservoir may be needed later. Follow the nutrient manufacturer's chart.
@@ -163,13 +184,17 @@ sensing among those listed.
 
 ## Open questions
 
-- Exactly which printed parts were made (module counts, which remix files).
+- Exactly which printed parts were made (module counts, which remix files);
+  `models/` holds the full download sets, not necessarily what was printed.
 - Pump model, flow rate, hose size, and head height; whether it supports PWM.
 - Number of towers per reservoir and the layout under the lights.
 - Light type, mounting, and who controls its schedule (see architecture note).
-- Bucket lid design and whether the module adapter is glued to it.
+  The tower set includes ring-light mounting parts (`Plant & LED Support`);
+  decide whether to use them or an overhead light.
+- How the tower attaches to the bucket: the bulkhead fitting (local-only) or the
+  glued `module_adapter`. Where sensor cables and the pump hose pass through.
 - Whether to buy Atlas EZO or build the pH/EC chain from cheaper parts.
-- Repository license (see the README note).
+- Repository license for the non-model content (the models stay CC BY-NC-SA 4.0).
 
 ## Build plan
 
@@ -182,15 +207,23 @@ sensing among those listed.
 
 ## Validation log
 
-No code, configuration, or hardware has been built or validated. Add dated
-entries here as results are obtained, replacing older entries for the same
-behavior.
+- 2026-12-06 (checked): reading the three Printables download sheets confirmed
+  authors and the CC BY-NC-SA 4.0 license. STL bounding boxes were measured with
+  a short numpy script (not kept in the repo); results are under Source designs.
+  The MakerWorld license terms were confirmed only from forum quotes and a
+  third-party summary because MakerWorld returned HTTP 403, so re-check the
+  official license text before ever redistributing that model.
+- No code, configuration, or hardware has been built or validated. Add dated
+  entries here as results are obtained, replacing older entries for the same
+  behavior.
 
 ## Sources (accessed 2026-12-06)
 
 - <https://github.com/laszlodaniel/ModularHydroponicTowerGarden> (README, `MHTG.ino`, `PCB/`)
-- <https://www.printables.com/model/895673-modular-hydroponic-tower-garden> (blocked; snippets only)
+- Printables download sheets for models 895673, 502451 and 1193444 (owner-supplied; not committed)
 - <https://www.printables.com/model/669456-modular-hydroponic-tower-garden> (snippets only)
+- <https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting> (search snippets only; page returned 403)
+- <https://forum.bambulab.com/t/standard-digital-file-license-question/103998> (quotes of the Standard Digital File License)
 - <https://esphome.io/components/sensor/ezo.html>, <https://esphome.io/components/ezo_pmp/>
 - <https://uaorganic.com/en/hydroponic-automation-arduino/> (EC/pH isolation, probe life, calibration)
 - <https://mygardyn.com/pages/how-it-works>, <https://mygardyn.com/blogs/news/how-gardyn-water-system-works>

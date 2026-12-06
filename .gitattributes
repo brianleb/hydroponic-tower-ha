@@ -1,0 +1,7 @@
+# Keep redistributed model files byte-for-byte identical to the originals
+# (the licenses require indicating changes, and core.autocrlf would otherwise
+# rewrite the text-based STEP files).
+*.stl binary
+*.3mf binary
+*.step -text
+*.stp -text
