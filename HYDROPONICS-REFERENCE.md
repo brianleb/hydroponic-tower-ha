@@ -13,8 +13,13 @@ Keep credentials, Wi-Fi details, and personal network information out of this fi
 
 ## Status (2026-12-06)
 
-- **User-reported:** tower parts are 3D printed; no electronics, pump, sensors, lights, or controller purchased.
+- **User-reported:** some tower parts are printed (inventory and next prints:
+  [PRINTED-PARTS.md](./PRINTED-PARTS.md)); no electronics, pump, sensors, lights, or controller purchased.
 - Nothing in this repository has been built or tested. There is no firmware yet.
+- **Confirmed** 2026-12-06: the owner published this repository publicly on GitHub
+  (`main` at `cf97ac2`). The owner then approved CC BY-NC-SA 4.0 for the non-model
+  content; [LICENSE](./LICENSE) (unmodified CC legal code) was added locally the same
+  day and was not yet pushed. The models keep their authors' licenses.
 
 ## Project decisions (all user-reported, 2026-12-06)
 
@@ -31,6 +36,8 @@ Keep credentials, Wi-Fi details, and personal network information out of this fi
 ## Source designs
 
 Model files: [models/](./models/); licenses/authors: [ATTRIBUTION.md](./ATTRIBUTION.md).
+Every model origin used, including lineage credits and candidates, is listed in the
+[README](./README.md#model-sources); keep it complete when adding or printing a new model (user requirement).
 **Confirmed** 2026-12-06 from owner-supplied Printables download sheets; web pages return HTTP 403.
 
 | Source | What it is | Status |
@@ -42,22 +49,10 @@ Model files: [models/](./models/); licenses/authors: [ATTRIBUTION.md](./ATTRIBUT
 | [laszlodaniel/ModularHydroponicTowerGarden](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) | Upstream Arduino controller, PCB files, Windows GUI | **Confirmed** 2026-12-06 (GPL-3.0; 38 commits at the time). Nothing copied |
 | [Printables 669456](https://www.printables.com/model/669456-modular-hydroponic-tower-garden) | chrisebryan's repost | Source of the hose and thermistor-mount figures below (search snippets only) |
 
-**Measured from STL files, 2026-12-06** (bounding boxes, assumed mm; STLs carry no units):
-planting modules, spacers, dispensers and filling module are 114.9-115.0 mm in diameter,
-matching the listed 115 mm. Height with interlock is 136.5 mm for the 120 mm class.
-Footprints: 1-way 127.8 x 179.5, 2-way 163.7 x 181.7, 3-way 199.6 x 181.7,
-4-way 217.1 x 217.1 mm (nearly fills a 220 mm bed); filling module 114.9 x 192.0 mm;
-`module_adapter.stl` 127 x 127 x 20 mm; `waterpump_hose_adapter.stl` 20.6 mm diameter x 45 mm.
-These include net-cup lips and interlocks, so they are not inside diameters.
-
-From repost snippets (**not measured**): inner diameter 107 mm, wall 4 mm, pot tray clear ID 53.5 mm,
-2" net pots fit, silicone hose ID 10 mm fixed / OD 18 mm maximum, and a filling-module mount for
-a 5 mm cylindrical 10k thermistor. The listing says any pump works.
-
-**Design hints from file names/sheets (not verified by printing):** `Plant & LED Support`
-(arm, ring, ringholes, M3 spacer and cover) provides plant-support/circular-lighting mounting points
-according to Asayhem's sheet. `holeplug-cableslot.stl` / `taponcable.stl` may be cable pass-throughs.
-Consider both for the lighting and sensor-cable decisions below.
+Measured dimensions, M3 lugs, ring/arm geometry, cup variants, the fruit-basket fit, and other
+candidate models: [PRINTED-PARTS.md](./PRINTED-PARTS.md). The listing says any pump works.
+`holeplug-cableslot.stl` / `taponcable.stl` may be cable pass-throughs (inferred from names);
+consider them for sensor-cable routing.
 
 ## Why the upstream controller is not used
 
@@ -85,7 +80,7 @@ so a Wi-Fi or Home Assistant outage does not stop the pump or leave it dry.
 | Pump drive | Logic-level N-channel MOSFET, flyback diode (brushed pumps), fuse | General knowledge: common IRF520 breakout boards are not fully on at 3.3 V |
 | Pump | 12 V submersible DC pump | Confirm pump type before using PWM; AC pumps and pumps with built-in drivers do not tolerate it |
 | Water level | 2 float switches (low, critical) to start | Ultrasonic sensors have a minimum range (blind zone); check the datasheet against the bucket depth before choosing |
-| Temperature | Waterproof 10k NTC probe (water), SHT4x or BME280 (air, humidity) | The printed filling module has a 5 mm probe mount (see dimensions above) |
+| Temperature | Waterproof 10k NTC probe (water), SHT4x or BME280 (air, humidity) | The filling module (not yet printed) reportedly has a 5 mm probe mount |
 | Leak detection | A leak sensor under the bucket | Either an ESP32 input or a separate Home Assistant leak sensor |
 | Lights | Full-spectrum LED grow light on a listed plug with power monitoring | Avoid DIY mains switching |
 | Camera | Optional; reuse an existing RTSP/NVR setup | |
@@ -154,20 +149,20 @@ and cameras photographing plants every 30 minutes. No pH/EC sensing is listed.
 
 ## Open questions
 
-- Which parts were printed (module counts/remixes); `models/` holds full download sets, not a print inventory.
+- How many ring segments and arms are printed; whether to print the filling module.
 - Pump model, flow rate, hose size, and head height; whether it supports PWM.
 - Number of towers per reservoir and the layout under the lights.
-- Light type, mounting, schedule owner (see architecture note): use `Plant & LED Support` ring-light
-  mounts or overhead lighting?
+- Light type, mounting, schedule owner (see architecture note): an LED ring on the 3-way's lugs,
+  vertical/overhead lights, or both. The 4-way has no lugs (user-reported).
 - Bucket attachment: local-only bulkhead or glued `module_adapter`; sensor-cable/pump-hose routing.
 - Whether to buy Atlas EZO or build the pH/EC chain from cheaper parts.
-- Repository license for the non-model content (the models stay CC BY-NC-SA 4.0).
 
 ## Build plan
 
+- [ ] Print the dispenser, lid and 4-way cups; dry-fit modules in the bulkhead
+  ([PRINTED-PARTS.md](./PRINTED-PARTS.md)).
 - [ ] Leak-test the printed tower with any pump on a simple outlet timer.
 - [ ] Start seedlings.
-- [ ] Confirm the parts list.
 - [ ] ESP32 core: pump, floats, temperatures, leak input, Home Assistant alerts.
 - [ ] Add isolated pH/EC monitoring and calibrate.
 - [ ] Decide on dosing.
@@ -175,9 +170,13 @@ and cameras photographing plants every 30 minutes. No pH/EC sensing is listed.
 ## Validation log
 
 - 2026-12-06 (checked): three Printables sheets confirmed authors and CC BY-NC-SA 4.0;
-  STL bounding boxes were measured with a short numpy script (not retained); see Source designs.
+  STL bounding boxes, lug, ring/arm, cup and basket-fit geometry were measured with short numpy
+  scripts (not retained); results in PRINTED-PARTS.md. No part has been test-fitted.
   MakerWorld terms were confirmed only from forum quotes/third-party summary (official page: HTTP 403).
   Re-check the official license before ever redistributing that model.
+- 2026-12-06 (checked): model lineage for the README was read from the 895673, 502451, 1193444
+  and 482097 download sheets and the Thingiverse 2403922/5890740 license files. `LICENSE` is the
+  CC legal code from creativecommons.org (438 lines, header and Section 8 present).
 - No code, configuration, or hardware has been built or validated. Add dated results here,
   replacing older entries for the same behavior.
 
@@ -185,9 +184,11 @@ and cameras photographing plants every 30 minutes. No pH/EC sensing is listed.
 
 - <https://github.com/laszlodaniel/ModularHydroponicTowerGarden> (README, `MHTG.ino`, `PCB/`)
 - Printables download sheets for models 895673, 502451 and 1193444 (owner-supplied; not committed)
+- Owner-supplied downloads of Thingiverse 2403922 and 5890740 and Printables 482097 (README/license files)
 - <https://www.printables.com/model/669456-modular-hydroponic-tower-garden> (snippets only)
 - <https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting> (search snippets only; page returned 403)
 - <https://forum.bambulab.com/t/standard-digital-file-license-question/103998> (quotes of the Standard Digital File License)
+- <https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt> (repository `LICENSE` text)
 - <https://esphome.io/components/sensor/ezo.html>, <https://esphome.io/components/ezo_pmp/>
 - <https://uaorganic.com/en/hydroponic-automation-arduino/> (EC/pH isolation, probe life, calibration)
 - <https://mygardyn.com/pages/how-it-works>, <https://mygardyn.com/blogs/news/how-gardyn-water-system-works>

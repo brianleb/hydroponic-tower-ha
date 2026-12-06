@@ -13,9 +13,9 @@ placed in the folders below.
 
 | Folder | Model | Author | Source | Notes |
 |---|---|---|---|---|
-| [models/ekoscape-modular-hydroponic-tower-garden](./models/ekoscape-modular-hydroponic-tower-garden/) | Modular Hydroponic Tower Garden | ekoscape | <https://www.printables.com/model/895673-modular-hydroponic-tower-garden> | Re-upload of chrisebryan's re-upload of the original, adding LED/plant support parts and custom base parts. License line on the sheet: "cc-nc-sa" |
+| [models/ekoscape-modular-hydroponic-tower-garden](./models/ekoscape-modular-hydroponic-tower-garden/) | Modular Hydroponic Tower Garden | ekoscape | <https://www.printables.com/model/895673-modular-hydroponic-tower-garden> | Re-upload of [chrisebryan's re-upload (Printables 669456)](https://www.printables.com/model/669456-modular-hydroponic-tower-garden) of the original, adding LED/plant support parts and custom base parts. License line on the sheet: "cc-nc-sa" |
 | [models/suit-better-5-way-pot-and-module](./models/suit-better-5-way-pot-and-module/) | Modular Hydroponic Tower Garden (better 5-way pot and module) | suit | <https://www.printables.com/model/502451-modular-hydroponic-tower-garden-better-5-way-pot-a> | Remix of the 5-way parts of the original |
-| [models/asayhem-fruit-berries-basket](./models/asayhem-fruit-berries-basket/) | Fruit/Berries Basket Attachment for Hydroponic Tower | Asayhem | <https://www.printables.com/model/1193444-fruitberries-basket-attachment-for-hydroponic-towe> | Includes only the v3 STL. Sheet credits Conr8r, chrisebryan, blove, and ekoscape as the base models |
+| [models/asayhem-fruit-berries-basket](./models/asayhem-fruit-berries-basket/) | Fruit/Berries Basket Attachment for Hydroponic Tower | Asayhem | <https://www.printables.com/model/1193444-fruitberries-basket-attachment-for-hydroponic-towe> | Includes only the v3 STL. Sheet credits as base models: [Conr8r, Printables 63055](https://www.printables.com/model/63055-upgraded-modular-hydroponics-tower-more-compact-st); [chrisebryan, Printables 669456](https://www.printables.com/model/669456-modular-hydroponic-tower-garden); [blove, Printables 720081](https://www.printables.com/model/720081-modular-hydroponic-tower); and ekoscape, Printables 895673 |
 
 ## Original design
 
@@ -36,5 +36,10 @@ controller and PCB are <https://github.com/laszlodaniel/ModularHydroponicTowerGa
 
 If this repository ever adds modified versions of these models, the modified
 files must also be licensed CC BY-NC-SA 4.0 and must state what changed. Anything
-else here (documentation, ESPHome configuration) is separate work; its license
-has not been chosen yet.
+else here (documentation, ESPHome configuration) is separate work by
+[@brianleb](https://github.com/brianleb), also licensed CC BY-NC-SA 4.0; see
+[LICENSE](./LICENSE).
+
+The [README](./README.md#model-sources) lists every model origin used in this
+build, including models whose files are not committed and models under
+consideration.
