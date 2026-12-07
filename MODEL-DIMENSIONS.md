@@ -1,10 +1,8 @@
 # Model dimensions
 
-**Measured 2026-12-06** from file geometry with short numpy scripts (not retained). Sizes are
-axis-aligned bounding boxes, X x Y x Z, in assumed mm (STL files carry no units), in each file's
-own orientation. They include lips, tabs and interlocks, so they are not inside diameters.
-Check here before re-measuring; fit and design notes are in [PRINTED-PARTS.md](./PRINTED-PARTS.md).
-Re-measure only if a file changes. Printer bed: 220 x 220 x 220 mm.
+Copilot's measurement reference. Re-measure only when the model file changes. For assembly and printer fit, see [printed parts](./PRINTED-PARTS.md).
+
+Dimensions are axis-aligned bounding boxes (X x Y x Z) in each file's original orientation. They include lips, tabs and interlocks, not just the tower diameter. Measurements were taken on 2026-12-06 with NumPy scripts (not retained); units are assumed to be mm because STL files do not specify them.
 
 ## ekoscape set (`models/ekoscape-modular-hydroponic-tower-garden/`)
 
@@ -60,8 +58,7 @@ Re-measure only if a file changes. Printer bed: 220 x 220 x 220 mm.
 | Spacers | `module_spacer_80mm` | 115.0 x 115.0 x 96.5 |
 | Spacers | `module_spacer_120mm` | 114.9 x 115.0 x 136.5 |
 
-All files are `.stl` unless an extension is shown. Height includes the interlock: a 40 mm spacer
-measures 56.5 mm, so stacked pitch is about 16.5 mm less than each height (inferred from the names).
+Files are `.stl` unless another extension is shown. The nominal 40 mm spacer measures 56.5 mm high including the interlock, suggesting stacked height is about 16.5 mm less than file height per joint.
 
 ## Other models in `models/`
 
@@ -69,11 +66,9 @@ measures 56.5 mm, so stacked pitch is about 16.5 mm less than each height (infer
 |---|---|---|
 | suit (502451) | `5-Way_Planting_Module_Hollow_Without_M3_5-axes v8.3mf` | 210.8 x 204.4 x 136.5 |
 | suit (502451) | `Standard_Pot_For_4-5-Way_Planting_Module_Long v10.3mf` | 79.4 x 78.4 x 122.6 |
-| Asayhem (1193444) | `support_v3now-with-less-geometry-errors-and-asbestos.stl` | 200.0 x 300.0 x 27.0 flat; print 3 per basket, on edge (see PRINTED-PARTS) |
+| Asayhem (1193444) | `support_v3now-with-less-geometry-errors-and-asbestos.stl` | 200.0 x 300.0 x 27.0 flat |
 
 ## Not in the repository
-
-The owner's copies; files are not committed. Only sizes are recorded here.
 
 | Model | File | Size |
 |---|---|---|
@@ -96,5 +91,4 @@ The owner's copies; files are not committed. Only sizes are recorded here.
 | Printables 482097 | `ModuleBottom` | 114.7 x 114.6 x 30.5 |
 | Printables 482097 | `NetCup` | 63.2 x 63.2 x 110.8 |
 
-The owner's sliced bulkhead project (`... Top 11-28-26.3mf`, local-only) measures 217.1 x 217.1 x
-136.5, matching the 4-way module, so it is not a bulkhead dimension.
+The local slicer project named `... Top 11-28-26.3mf` measures 217.1 x 217.1 x 136.5, matching the 4-way module. Do not use it to size the bulkhead.

@@ -1,42 +1,23 @@
 # Hydroponic tower with Home Assistant
 
-Planning repository for a 3D-printed modular hydroponic tower garden controlled
-by an ESP32 running ESPHome and integrated with Home Assistant, aiming for the
-features of a commercial system such as Gardyn: scheduled watering and lighting,
-water-level and temperature monitoring, leak alerts, an optional camera, and
-pH/EC monitoring.
+An indoor, 3D-printed hydroponic tower designed for Home Assistant and ESPHome. The goal is Gardyn-like scheduled watering and lighting, water-level and temperature monitoring, leak alerts, and optional camera and pH/EC monitoring.
 
-**Status: planning.** Some tower parts are printed; no electronics have been
-purchased and nothing here has been built or tested. Treat every wiring and parts
-suggestion as a proposal and check datasheets before powering anything.
+The project is at the parts-acquisition stage. Check the [build status](./HYDROPONICS-REFERENCE.md#build-status) for hardware ordered. Wiring is a proposal, not a tested circuit; verify datasheets and received hardware before applying power.
 
 This project was drafted with AI assistance.
 
 ## Contents
 
-- [HYDROPONICS-REFERENCE.md](./HYDROPONICS-REFERENCE.md): decisions, confirmed
-  findings, proposed architecture and parts, safety notes, open questions, and
-  build plan.
-- [PRINTED-PARTS.md](./PRINTED-PARTS.md): print inventory, proposed next prints,
-  measured part geometry and fit notes, and other candidate models.
-- [MODEL-DIMENSIONS.md](./MODEL-DIMENSIONS.md): measured bounding-box size of
-  every model file.
-- [models/](./models/): third-party 3D model files for the tower, redistributed
-  unmodified under CC BY-NC-SA 4.0.
-- [ATTRIBUTION.md](./ATTRIBUTION.md): authors, sources, and licenses for the
-  models, including one model that cannot be redistributed.
-- [local-only/](./local-only/): git-ignored files that may not be shared. Only
-  its README is tracked.
-- [LICENSE](./LICENSE): CC BY-NC-SA 4.0 legal code for this repository's own
-  content (see [Licenses](#licenses)).
+- [Tower reference](./HYDROPONICS-REFERENCE.md): proposed pump and sensor controls, alerts and build plan.
+- [Printed parts](./PRINTED-PARTS.md): inventory, mounting, water paths and fit.
+- [Model dimensions](./MODEL-DIMENSIONS.md): per-file bounding boxes.
+- [Model files](./models/) and [attribution](./ATTRIBUTION.md): the redistributed models and their licenses. [Local-only files](./local-only/) are ignored by git except for their README.
 
-Planned (not yet present): an `esphome/` directory with the controller
-configuration, and wiring notes.
+Controller configuration (`esphome/`) and wiring notes are planned.
 
 ## Model sources
 
-Every 3D model this build uses, whether or not its files are in this repository.
-Per-file details: [ATTRIBUTION.md](./ATTRIBUTION.md); what is printed: [PRINTED-PARTS.md](./PRINTED-PARTS.md).
+Credit every model used, even if its files are not included.
 
 | Model | Author | License | Used for | Files here |
 |---|---|---|---|---|
@@ -47,40 +28,21 @@ Per-file details: [ATTRIBUTION.md](./ATTRIBUTION.md); what is printed: [PRINTED-
 
 Earlier designs credited by the models above (no files from them are used directly):
 
-- [Modular Hydroponic Tower Garden](https://www.thingiverse.com/thing:3405964) by
-  boundarycondition (Thingiverse 3405964): the original tower. The account was
-  deleted; 502451 remixes it and 895673 re-uploads it through chrisebryan's copy.
-- [Modular Hydroponic Tower Garden](https://www.printables.com/model/669456-modular-hydroponic-tower-garden)
-  by chrisebryan (Printables 669456): re-upload that 895673 and 1193444 build on.
-- Also credited by 1193444: [Upgraded Modular Hydroponics Tower - More Compact & Stable](https://www.printables.com/model/63055-upgraded-modular-hydroponics-tower-more-compact-st)
-  by Conr8r (Printables 63055) and [Modular Hydroponic Tower](https://www.printables.com/model/720081-modular-hydroponic-tower)
-  by blove (Printables 720081).
+- [Original tower](https://www.thingiverse.com/thing:3405964) by boundarycondition (Thingiverse 3405964; account deleted): the basis of suit's remix and [chrisebryan's repost](https://www.printables.com/model/669456-modular-hydroponic-tower-garden) (Printables 669456), which ekoscape and Asayhem credit.
+- Asayhem also credits [Conr8r's compact tower](https://www.printables.com/model/63055-upgraded-modular-hydroponics-tower-more-compact-st) (Printables 63055) and [blove's modular tower](https://www.printables.com/model/720081-modular-hydroponic-tower) (Printables 720081).
 
 Under consideration, not used yet (files not in this repository):
 
-- [Modular Hydroponic System](https://www.thingiverse.com/thing:2403922) by
-  archipelagourbanfarms (Thingiverse 2403922), CC BY-NC-SA: lids, grow-light
-  mount, LED holder.
-- [Hydroponic System (Fixed and Refined)](https://www.thingiverse.com/thing:5890740)
-  by Clay-DHD (Thingiverse 5890740), CC BY: remix of 2403922 with tightened locks,
-  a hose guide, a hose-holder lid and a bucket bulkhead.
-- [Hydroponic Garden with modules and netcups](https://www.printables.com/model/482097-hydroponic-garden-with-modules)
-  by Renato Crespo (Printables 482097), CC BY-NC 4.0: remix of 2403922.
+- [Modular Hydroponic System](https://www.thingiverse.com/thing:2403922) by archipelagourbanfarms (Thingiverse 2403922), CC BY-NC-SA: lids, grow-light mount and LED holder.
+- [Hydroponic System (Fixed and Refined)](https://www.thingiverse.com/thing:5890740) by Clay-DHD (Thingiverse 5890740), CC BY: remix of 2403922 with tighter locks, hose guide, hose-holder lid and bucket bulkhead.
+- [Hydroponic Garden with modules and netcups](https://www.printables.com/model/482097-hydroponic-garden-with-modules) by Renato Crespo (Printables 482097), CC BY-NC 4.0: remix of 2403922.
 
 ## Controller reference
 
-- Upstream controller and PCB: [laszlodaniel/ModularHydroponicTowerGarden](https://github.com/laszlodaniel/ModularHydroponicTowerGarden)
-  (GPL-3.0). This project does not reuse its firmware; the ESP32 design is
-  separate.
+The [original Arduino controller](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) includes firmware, PCB files and a Windows GUI (GPL-3.0). The [proposed ESPHome controller](./HYDROPONICS-REFERENCE.md#proposed-architecture) is a separate design; no upstream code or files are reused.
 
 ## Licenses
 
-- **This repository's own content** (documentation, and future ESPHome
-  configuration and wiring notes) by [@brianleb](https://github.com/brianleb) is
-  licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-  (attribution, non-commercial, share-alike). Full text: [LICENSE](./LICENSE).
-- **3D models in `models/`** keep their authors' licenses, currently CC BY-NC-SA
-  4.0 for all of them. See [ATTRIBUTION.md](./ATTRIBUTION.md). Do not sell these
-  files or prints of them.
-- Models listed above but not included keep their own licenses; the bucket
-  bulkhead fitting's license forbids redistribution.
+Documentation and future ESPHome configuration and wiring notes by [@brianleb](https://github.com/brianleb) are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ([full text](./LICENSE)).
+
+Models keep their authors' licenses. All models included here are CC BY-NC-SA 4.0; do not sell the files or prints. The MakerWorld bulkhead license does not permit redistribution.

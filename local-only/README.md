@@ -1,17 +1,9 @@
 # Local-only files
 
-Everything in this folder except this file is ignored by git. It holds files that
-are used by the build but may not be redistributed.
+Git ignores everything here except this README. Do not commit the model files, slicer projects or sliced gcode.
 
 ## Hydroponic Tower Bucket Bulkhead Fitting
 
-- Source: <https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting>
-- Designer: R4C3R_XIII (MakerWorld)
-- License: Standard Digital File License, which as quoted on the Bambu Lab
-  community forum forbids sharing, hosting, or distributing the digital files and
-  any derivative works. The designer's page at the link is authoritative; it
-  returned HTTP 403 when checked on 2026-12-06.
-- Adapts the tower to a 5 gallon bucket without extra hardware. The designer says
-  it was made for the "Modular Hydroponic Tower Garden" and may fit remixes.
-- To rebuild this folder, download the files from the link above. Do not commit
-  them, the slicer projects made from them, or the sliced gcode.
+Download [R4C3R_XIII's fitting from MakerWorld](https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting) to recreate the local copy. It mounts the Modular Hydroponic Tower Garden on a 5-gallon bucket without extra hardware. The designer says it may also fit remixes.
+
+The [Standard Digital File License as quoted on the Bambu Lab forum](https://forum.bambulab.com/t/standard-digital-file-license-question/103998) prohibits sharing, hosting or distributing the digital files and derivative works. The designer's page is authoritative; it returned HTTP 403 when checked on 2026-12-06.

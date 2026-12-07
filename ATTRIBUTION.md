@@ -1,15 +1,6 @@
 # Attribution
 
-The 3D model files in [models/](./models/) were created by other people and are
-redistributed here unmodified under their original license, Creative Commons
-Attribution-NonCommercial-ShareAlike 4.0 International
-(<https://creativecommons.org/licenses/by-nc-sa/4.0/>). Licenses were read from
-each model's Printables download sheet on 2026-12-06. Those sheets are not
-committed. These files are for non-commercial use; do not sell the files or
-prints under this license.
-
-Changes made by this repository: none to the model contents. The files were only
-placed in the folders below.
+The [model files](./models/) are redistributed unmodified under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). The authors and licenses below come from the Printables download sheets checked on 2026-12-06. The sheets are not included. Do not sell the files or prints.
 
 | Folder | Model | Author | Source | Notes |
 |---|---|---|---|---|
@@ -19,27 +10,12 @@ placed in the folders below.
 
 ## Original design
 
-The tower design originates with the Thingiverse user **boundarycondition**
-(<https://www.thingiverse.com/thing:3405964>). The account has since been
-deleted, which is why the Printables re-uploads exist. The matching Arduino
-controller and PCB are <https://github.com/laszlodaniel/ModularHydroponicTowerGarden>
-(GPL-3.0); none of its code or files are copied into this repository.
+The original tower was designed by [boundarycondition](https://www.thingiverse.com/thing:3405964), whose Thingiverse account was deleted. The [model sources](./README.md#model-sources) include the reposts, remixes and candidates whose files are not included here.
 
 ## Not redistributed
 
-- Hydroponic Tower Bucket Bulkhead Fitting by R4C3R_XIII,
-  <https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting>.
-  Its Standard Digital File License forbids distributing the files, so they are
-  not in this repository. See [local-only/README.md](./local-only/README.md).
+The [Hydroponic Tower Bucket Bulkhead Fitting](https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting) by R4C3R_XIII is not included. Its Standard Digital File License forbids redistribution; see [local-only files](./local-only/README.md).
 
 ## ShareAlike note
 
-If this repository ever adds modified versions of these models, the modified
-files must also be licensed CC BY-NC-SA 4.0 and must state what changed. Anything
-else here (documentation, ESPHome configuration) is separate work by
-[@brianleb](https://github.com/brianleb), also licensed CC BY-NC-SA 4.0; see
-[LICENSE](./LICENSE).
-
-The [README](./README.md#model-sources) lists every model origin used in this
-build, including models whose files are not committed and models under
-consideration.
+Any modified versions of the redistributed models must identify the changes and retain CC BY-NC-SA 4.0. The project's own documentation and ESPHome work have a [separate license](./README.md#licenses).
