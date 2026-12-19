@@ -16,6 +16,10 @@ The original tower was designed by [boundarycondition](https://www.thingiverse.c
 
 The [Hydroponic Tower Bucket Bulkhead Fitting](https://makerworld.com/en/models/524581-hydroponic-tower-bucket-bulkhead-fitting) by R4C3R_XIII is not included. Its Standard Digital File License forbids redistribution; see [local-only files](./local-only/README.md).
 
+## Vendor documentation images
+
+The three KC868-A6v3 reference diagrams in [docs/kincony-kc868-a6v3/](./docs/kincony-kc868-a6v3/) (`kc868-a6v3-pinout.jpg`, `kc868-a6v3-block-diagram.jpg`, and `kc868-a6v3-wiring.jpg`) are from KinCony's [KC868-A6v3 product page](https://www.kincony.com/esp32-s3-6-channel-relay-module.html) and remain © KinCony (included for hardware wiring reference).
+
 ## ShareAlike note
 
 Any modified versions of the redistributed models must identify the changes and retain CC BY-NC-SA 4.0. The project's own documentation and ESPHome work have a [separate license](./README.md#licenses).

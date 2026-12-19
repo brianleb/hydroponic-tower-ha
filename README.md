@@ -8,12 +8,14 @@ This project was drafted with AI assistance.
 
 ## Contents
 
+- [KinCony KC868-A6v3 bench setup](./docs/kincony-kc868-a6v3-setup.md): verified hardware pinout, fuse sizing, ESPHome CLI flashing, and bench verification (with vendor diagrams in [docs/kincony-kc868-a6v3/](./docs/kincony-kc868-a6v3/)).
+- [ESPHome commissioning firmware](./esphome/hydroponic-tower.yaml): custom Phase 1 commissioning config with local web UI (`port: 80`), OTA, I²C, relays, inputs, 1-Wire, and 5 V DAC; copy [secrets template](./esphome/secrets.example.yaml) to gitignored `esphome/secrets.yaml`.
+- [Phase 1 assembly guide](./hydroponic-tower-phase-1-assembly.md): complete wiring, sensor testing, safety interlocks, and hydraulic commissioning plan.
+- [Project roadmap](./hydroponic-tower-project-roadmap.md): phased expansion from core irrigation to monitoring and analytics.
 - [Tower reference](./HYDROPONICS-REFERENCE.md): proposed pump and sensor controls, alerts and build plan.
 - [Printed parts](./PRINTED-PARTS.md): inventory, mounting, water paths and fit.
 - [Model dimensions](./MODEL-DIMENSIONS.md): per-file bounding boxes.
-- [Model files](./models/) and [attribution](./ATTRIBUTION.md): the redistributed models and their licenses. [Local-only files](./local-only/) are ignored by git except for their README.
-
-Controller configuration (`esphome/`) and wiring notes are planned.
+- [Model files](./models/) and [attribution](./ATTRIBUTION.md): the redistributed models, vendor diagrams, and their licenses. [Local-only files](./local-only/) are ignored by git except for their README.
 
 ## Model sources
 
