@@ -31,16 +31,16 @@ Only the controller and pump were finalized previously. Confirm that the other d
 
 ## 2. Assembly checklist
 
-- [ ] Step 1 — Inspect hardware and verify power supplies
-- [ ] Step 2 — Power up KinCony
-- [ ] Step 3 — Install ESPHome and test board
-- [ ] Step 4 — Connect and test floats
-- [ ] Step 5 — Connect and test temperature probe
-- [ ] Step 6 — Connect and test leak detector
+- [ ] Step 1 — Inspect hardware and verify power supplies *(controller, relays, adapter, and sensors done; pump pending)*
+- [x] Step 2 — Power up KinCony
+- [x] Step 3 — Install ESPHome and test board
+- [x] Step 4 — Connect and test floats
+- [x] Step 5 — Connect and test temperature probe
+- [x] Step 6 — Connect and test leak detector
 - [ ] Step 7 — Test pump independently
 - [ ] Step 8 — Wire pump power through Relay 1
-- [ ] Step 9 — Test and connect analog speed control
-- [ ] Step 10 — Implement and test local interlocks
+- [ ] Step 9 — Test and connect analog speed control *(9A DAC bench check done; 9B pump VR pending)*
+- [x] Step 10 — Implement and test local interlocks *(bench verified without pump; re-verify under load and Wi-Fi outage)*
 - [ ] Step 11 — Mount components and install plumbing
 - [ ] Step 12 — Commission complete tower
 
@@ -425,7 +425,7 @@ A 2 A fuse is provisional; consider actual adapter protection, startup current a
 
 ### 9A. Test the DAC with the pump disconnected
 
-Power only the KinCony. Use a multimeter in DC voltage mode across DA-1 and its associated analog ground. Adjust Pump Speed Command in ESPHome.
+Power only the KinCony. Use a multimeter in DC voltage mode across GP8403 `channel: 0` (**Block 3 pin 3** on `KC868-A6-V3.0`—labeled `DA-2` on KinCony's reversed diagram) and its analog ground (**Block 3 pin 1**). Adjust Pump Speed Command in ESPHome.
 
 | Command | Expected output |
 |---:|---:|
@@ -563,20 +563,20 @@ Keep the pump disconnected. Use a voltmeter on the switched pump supply or an ap
 
 | Pass | Test | Expected result |
 |---|---|---|
-| [ ] | Both safety contacts closed; speed > 0 | Start permitted |
-| [ ] | Critical float open | Start blocked |
-| [ ] | Leak detector wet | Start blocked |
-| [ ] | Critical float opens during operation | Relay opens; DAC zero |
-| [ ] | Leak during operation | Relay opens; DAC zero |
-| [ ] | Critical float wire disconnected | Relay opens |
-| [ ] | Leak relay signal wire disconnected | Relay opens |
-| [ ] | Fault clears | No automatic restart |
+| [x] | Both safety contacts closed; speed > 0 | Start permitted |
+| [x] | Critical float open | Start blocked |
+| [x] | Leak detector wet | Start blocked |
+| [x] | Critical float opens during operation | Relay opens; DAC zero |
+| [x] | Leak during operation | Relay opens; DAC zero |
+| [x] | Critical float wire disconnected | Relay opens |
+| [x] | Leak relay signal wire disconnected | Relay opens |
+| [x] | Fault clears | No automatic restart |
 | [ ] | Wi-Fi disconnected | Local interlocks still work |
-| [ ] | KinCony power disconnected | Relay opens; no backfeed |
-| [ ] | KinCony power restored | Pump remains off |
-| [ ] | Controller reset | No unexpected pump activation |
-| [ ] | Speed command set to zero | Relay opens |
-| [ ] | Detector power lost or floor probe disconnected | Record limitation; may not trigger alarm |
+| [ ] | KinCony power disconnected | Relay opens; no backfeed *(re-verify once pump adapter is wired)* |
+| [x] | KinCony power restored | Pump remains off *(silent cold boot; no relay click)* |
+| [x] | Controller reset | No unexpected pump activation |
+| [x] | Speed command set to zero | Relay opens |
+| [x] | Detector power lost or floor probe disconnected | Record limitation; may not trigger alarm |
 
 ---
 
@@ -707,8 +707,8 @@ Inspect tubing, water distribution, pump noise, temperature, electrical connecti
 | DS18B20 VDD | W1 sensor supply |
 | DS18B20 data | W1 data |
 | DS18B20 ground | W1 GND |
-| Pump VR yellow (verify) | DA-1, 0–5 V, after interface verification |
-| Pump VR black (verify) | DAC GND, after interface verification |
+| Pump VR yellow (verify) | Block 3 pin 3 (`GP8403 ch 0`, 0–5 V), after interface verification |
+| Pump VR black (verify) | Block 3 pin 1 (`DAC GND`), after interface verification |
 | Pump VR red (verify) | Insulated and disconnected |
 
 ## Intended final system behavior
@@ -727,13 +727,13 @@ Inspect tubing, water distribution, pump noise, temperature, electrical connecti
 
 ## Outstanding checks and next steps
 
-- [ ] Verify actual adapter ratings and isolation.
-- [ ] Verify relay DC rating and transient/inrush suitability.
-- [ ] Verify DS18B20 wire functions and W1 supply.
+- [ ] Verify actual adapter ratings and isolation *(controller adapter: 12.2 V / 2 A verified; pump adapter pending)*.
+- [x] Verify relay DC rating (`JQC-3FF-12VDC-1ZS(551)`: 28–30 V DC / 210 W max; re-check inrush once pump arrives).
+- [x] Verify DS18B20 wire functions and W1 supply (`3.31 V`, address `0x61000000c7b98928`).
 - [ ] Verify received VR pinout, 0–5 V command range and unpowered-input behavior.
 - [ ] Confirm actual startup current and final fuse ratings.
 - [ ] Establish minimum operating and starting speed under tower load.
-- [ ] Validate and test ESPHome firmware on the actual board.
+- [x] Validate and test ESPHome firmware on the actual board *(Step 10 interlocks live via OTA)*.
 - [ ] Configure autonomous irrigation timing, fault latching as needed, and Home Assistant alerts only after manual commissioning is complete.
 
 ## Reference links

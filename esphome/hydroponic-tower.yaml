@@ -1,10 +1,18 @@
-# Phase 1 commissioning firmware for KinCony KC868-A6v3 (Step 3).
-# WARNING: Keep the pump physically disconnected until Step 10 safety
-# interlocks are added and verified.
+# Phase 1 interlocked firmware for KinCony KC868-A6v3 (Step 10).
+# Local safety interlocks run on the controller independent of Wi-Fi / HA.
+# Manual start/stop only; automatic irrigation scheduling comes after hydraulic tests.
 
 esphome:
   name: hydroponic-tower
   friendly_name: Hydroponic Tower
+  on_boot:
+    priority: -100
+    then:
+      # Force DAC to 0 V and relay off on every boot/soft reset
+      - output.set_level:
+          id: pump_speed_output
+          level: 0%
+      - switch.turn_off: pump_relay
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -51,6 +59,8 @@ gp8403:
   address: 0x58
   voltage: 5V
 
+# Note: on KC868-A6-V3.0, GP8403 channel 0 outputs on Block 3 pin 3
+# (labeled DA-2 on KinCony's diagram; DAC pins run right-to-left).
 output:
   - platform: gp8403
     id: pump_speed_output
@@ -58,15 +68,50 @@ output:
     channel: 0
 
 switch:
+  # Physical relay K1 (coin-cell end) is internal so HA/UI cannot bypass interlocks.
   - platform: gpio
-    name: "Pump Power"
     id: pump_relay
+    internal: true
     restore_mode: ALWAYS_OFF
     pin:
       pcf8574: relay_hub
       number: 0
       mode: OUTPUT
       inverted: true
+
+  - platform: template
+    name: "Circulation Pump"
+    id: circulation_pump
+    lambda: |-
+      return id(pump_relay).state;
+    turn_on_action:
+      - if:
+          condition:
+            lambda: |-
+              return id(critical_float).has_state() &&
+                     id(leak_contact).has_state() &&
+                     id(critical_float).state &&
+                     id(leak_contact).state &&
+                     id(pump_speed).state > 0;
+          then:
+            - switch.turn_on: pump_relay
+            - output.set_level:
+                id: pump_speed_output
+                level: !lambda |-
+                  return id(pump_speed).state / 100.0;
+          else:
+            - logger.log:
+                level: WARN
+                format: "Pump start blocked (critical_ok=%d, leak_ok=%d, speed=%.0f%%)"
+                args:
+                  - 'id(critical_float).has_state() && id(critical_float).state'
+                  - 'id(leak_contact).has_state() && id(leak_contact).state'
+                  - 'id(pump_speed).state'
+    turn_off_action:
+      - output.set_level:
+          id: pump_speed_output
+          level: 0%
+      - switch.turn_off: pump_relay
 
 binary_sensor:
   - platform: gpio
@@ -86,6 +131,9 @@ binary_sensor:
       number: 1
       mode: INPUT
       inverted: true
+    on_release:
+      then:
+        - switch.turn_off: circulation_pump
 
   - platform: gpio
     name: "Leak Detector Contact"
@@ -95,6 +143,9 @@ binary_sensor:
       number: 2
       mode: INPUT
       inverted: true
+    on_release:
+      then:
+        - switch.turn_off: circulation_pump
 
 one_wire:
   - platform: gpio
@@ -105,6 +156,7 @@ sensor:
   - platform: dallas_temp
     name: "Reservoir Temperature"
     one_wire_id: reservoir_bus
+    # Verified bench probe address: 0x61000000c7b98928
     update_interval: 30s
 
 number:
@@ -119,9 +171,23 @@ number:
     restore_value: false
     initial_value: 0
     set_action:
-      - output.set_level:
-          id: pump_speed_output
-          level: !lambda 'return x / 100.0;'
+      - if:
+          condition:
+            lambda: 'return x <= 0;'
+          then:
+            - switch.turn_off: circulation_pump
+          else:
+            - if:
+                condition:
+                  switch.is_on: pump_relay
+                then:
+                  - output.set_level:
+                      id: pump_speed_output
+                      level: !lambda 'return x / 100.0;'
+
+button:
+  - platform: restart
+    name: "Restart Controller"
 
 web_server:
   port: 80

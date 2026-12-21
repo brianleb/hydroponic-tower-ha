@@ -2,14 +2,14 @@
 
 An indoor, 3D-printed hydroponic tower designed for Home Assistant and ESPHome. The goal is Gardyn-like scheduled watering and lighting, water-level and temperature monitoring, leak alerts, and optional camera and pH/EC monitoring.
 
-The project is at the parts-acquisition stage. Check the [build status](./HYDROPONICS-REFERENCE.md#build-status) for hardware ordered. Wiring is a proposal, not a tested circuit; verify datasheets and received hardware before applying power.
+Phase 1 controller electronics, sensors, 0–5 V DAC, and local safety interlocks are bench-verified on the KinCony KC868-A6v3; awaiting pump delivery for hydraulic commissioning. Check the [build status](./HYDROPONICS-REFERENCE.md#build-status) and [KinCony bench setup](./docs/kincony-kc868-a6v3-setup.md) for verified hardware details.
 
 This project was drafted with AI assistance.
 
 ## Contents
 
 - [KinCony KC868-A6v3 bench setup](./docs/kincony-kc868-a6v3-setup.md): verified hardware pinout, fuse sizing, ESPHome CLI flashing, and bench verification (with vendor diagrams in [docs/kincony-kc868-a6v3/](./docs/kincony-kc868-a6v3/)).
-- [ESPHome commissioning firmware](./esphome/hydroponic-tower.yaml): custom Phase 1 commissioning config with local web UI (`port: 80`), OTA, I²C, relays, inputs, 1-Wire, and 5 V DAC; copy [secrets template](./esphome/secrets.example.yaml) to gitignored `esphome/secrets.yaml`.
+- [ESPHome firmware](./esphome/hydroponic-tower.yaml): Phase 1 interlocked controller config with local safety interlocks, `on_boot` DAC zeroing, local web UI (`port: 80`), OTA, I²C, `K1` relay, floats, leak detector, 1-Wire DS18B20, and 5 V DAC; copy [secrets template](./esphome/secrets.example.yaml) to gitignored `esphome/secrets.yaml`.
 - [Phase 1 assembly guide](./hydroponic-tower-phase-1-assembly.md): complete wiring, sensor testing, safety interlocks, and hydraulic commissioning plan.
 - [Project roadmap](./hydroponic-tower-project-roadmap.md): phased expansion from core irrigation to monitoring and analytics.
 - [Tower reference](./HYDROPONICS-REFERENCE.md): proposed pump and sensor controls, alerts and build plan.

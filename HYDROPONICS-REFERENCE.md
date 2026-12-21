@@ -6,7 +6,7 @@ Keep credentials, Wi-Fi details, and personal network information out of this fi
 
 The indoor tower uses a 5-gallon bucket and a mix of 2-, 3- and 4-way modules. See the [print inventory and fit notes](./PRINTED-PARTS.md) for what is printed and the [model sources](./README.md#model-sources) for credits and licenses. The 5-way remix author recommends it only for herbs, not full heads of lettuce or tomato plants.
 
-Ordered on 2026-12-07: a 12 V ZKSJ DC26A-1240VR pump with power supply and a KinCony KC868-A6v3 controller with power supply and enclosure. Controller, floats, temperature probe, leak detector, and wiring supplies are on hand; pump delivery is pending. See [KinCony bench setup](./docs/kincony-kc868-a6v3-setup.md), [ESPHome commissioning config](./esphome/hydroponic-tower.yaml), [Phase 1 assembly guide](./hydroponic-tower-phase-1-assembly.md), and [project roadmap](./hydroponic-tower-project-roadmap.md) for current bring-up status.
+Bench-verified on the KinCony KC868-A6v3 (`KC868-A6-V3.0`): 12 V fused supply, ESPHome `esp-idf` firmware with local safety interlocks and OTA, Low/Critical fail-safe floats, DS18B20 probe (`0x61000000c7b98928`), Tokatuker 9–15 V leak detector, and 0–5 V GP8403 DAC (Block 3 pin 3). Awaiting delivery of the 12 V ZKSJ DC26A-1240VR pump for hydraulic commissioning. See [KinCony bench setup](./docs/kincony-kc868-a6v3-setup.md), [ESPHome firmware](./esphome/hydroponic-tower.yaml), [Phase 1 assembly guide](./hydroponic-tower-phase-1-assembly.md), and [project roadmap](./hydroponic-tower-project-roadmap.md).
 
 ## Proposed architecture
 
