@@ -52,11 +52,12 @@ Hold the board upright so `KC868-A6-V3.0 / Designed By KINCONY` reads right-side
 
 Firmware is tracked in [`esphome/hydroponic-tower.yaml`](../esphome/hydroponic-tower.yaml) and built locally with `uv` + ESPHome CLI (`esp-idf` framework).
 
-What [`esphome/hydroponic-tower.yaml`](../esphome/hydroponic-tower.yaml) currently includes (Step 10 interlocked):
+What [`esphome/hydroponic-tower.yaml`](../esphome/hydroponic-tower.yaml) currently includes (Step 10 interlocked + alerts):
 
 - **Local safety interlocks:** Raw relay `K1` (`pump_relay`) is `internal: true` (`ALWAYS_OFF`). Template switch `Circulation Pump` only starts when `critical_float` and `leak_contact` are known and `ON` and `pump_speed > 0`. Opening either safety contact, disconnecting a wire, or setting speed to `0%` immediately sets DAC to `0 V` and opens `K1`, with no auto-restart when faults clear. `on_boot` forces DAC `0 V` and `K1` off on every boot/soft reset.
+- **Alert & status entities (web UI + HA):** Exposes `Reservoir Temperature` directly in `°F`, `Low Water` (`problem`), `Critical Low Water` (`problem`), `Leak Detected` (`moisture`), `Water Temperature Alert` (`problem` for `< 59 °F`, `> 80 °F`, or `NaN` with `15s` startup delay), `Controller Status` (`connectivity`), and `System Status` (`OK` / `WARNING: ...` / `CRITICAL: ...`). Raw contact sensors are marked `entity_category: diagnostic`. Explicit `WARN`/`INFO` `logger.log` actions emit live state changes to the web log pane (ESPHome logs binary/text state changes at `VERBOSE` by default).
 - **Local web access (`web_server: port: 80`):** Browser UI at `http://hydroponic-tower.local` (plus `Restart Controller` button) for bench testing without needing Home Assistant *(remove or restrict after commissioning)*.
-- **Connectivity & hardware:** Encrypted Home Assistant API (`reboot_timeout: 0s`), wireless ESPHome OTA, Wi-Fi (`reboot_timeout: 0s`) with fallback AP, native `USB_SERIAL_JTAG` logging, I²C (`GPIO12`/`GPIO11`), PCF8574 hubs (`0x24`/`0x22`), GP8403 DAC (`0x58`, `5V` cap, `channel: 0`), and 1-Wire DS18B20 on `GPIO15`.
+- **Connectivity & hardware:** Encrypted Home Assistant API (`reboot_timeout: 0s`), wireless ESPHome OTA, Wi-Fi (`power_save_mode: none` for stable SSE logs and ~8 s OTA, `reboot_timeout: 0s`) with fallback AP, native `USB_SERIAL_JTAG` logging, I²C (`GPIO12`/`GPIO11`), PCF8574 hubs (`0x24`/`0x22`), GP8403 DAC (`0x58`, `5V` cap, `channel: 0`), and 1-Wire DS18B20 on `GPIO15`.
 
 ### Environment, secrets, and flashing
 
@@ -75,7 +76,8 @@ Copy [`esphome/secrets.example.yaml`](../esphome/secrets.example.yaml) to `espho
 Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\(COM\d+\)' } | Select-Object Name, DeviceID
 .venv\Scripts\esphome.exe run --device COM4 --no-logs esphome\hydroponic-tower.yaml
 
-# Subsequent wireless OTA updates and logs (USB-C no longer needed)
+# Subsequent wireless OTA updates and logs (USB-C no longer needed;
+# if mDNS times out on Windows, pass --device <controller-ip> instead)
 .venv\Scripts\esphome.exe run --device hydroponic-tower.local --no-logs esphome\hydroponic-tower.yaml
 .venv\Scripts\esphome.exe logs --device hydroponic-tower.local esphome\hydroponic-tower.yaml
 ```
@@ -92,7 +94,7 @@ Verified I²C scan detects `0x22` (inputs), `0x24` (relays), `0x58` (GP8403 DAC 
 
 1. Confirm `~3.3 V` across Block 3 pin 7 (`3.3V`) and pin 4 (`GND`) before wiring (measured `3.31 V`).
 2. **Block 3 wiring (12 V off):** Red (`VDD`) → pin 7 (`3.3V`), Yellow/White (`Data`) → pin 6 (`IO-1`, GPIO15), Black (`GND`) → pin 4 (`GND`); leave pin 5 empty. No external pull-up needed.
-3. **Verified probe:** Discovered at 1-Wire ROM address **`0x61000000c7b98928`** (12-bit); reads ambient accurately and rises smoothly when warmed by hand.
+3. **Verified probe:** Discovered at 1-Wire ROM address **`0x61000000c7b98928`** (12-bit); firmware converts readings to `°F` (`59–80 °F` alert range), reads ambient accurately, and rises smoothly when warmed by hand.
 
 ## 6. Leak Detector — Tokatuker 9–15 V Module (Verified)
 
@@ -109,4 +111,11 @@ Verified I²C scan detects `0x22` (inputs), `0x24` (relays), `0x58` (GP8403 DAC 
    - Live Critical float drop, wet leak probe, or disconnected signal wire immediately opens `K1` and zeroes DAC, with no auto-restart when cleared.
    - Soft restart (`Restart Controller`) and cold 12 V power cycle both leave `K1` silently open (zero boot click) and DAC at `0.0 V`.
 
-**Pending pump delivery:** Steps 7, 8, 9B, and 12 in [hydroponic-tower-phase-1-assembly.md](../hydroponic-tower-phase-1-assembly.md) (standalone pump bucket test, `K1` + `F2` power wiring, VR harness pinout/backfeed check, and full hydraulic commissioning).
+## 8. Home Assistant Integration (Live)
+
+Home Assistant is paired via the encrypted ESPHome API, with alert routing and a built-in Sections dashboard tracked in [`homeassistant/`](../homeassistant/README.md):
+
+- **Alerts ([`automations.yaml`](../homeassistant/automations.yaml)):** Warnings (`Low Water`, `Water Temperature Alert`) create HA persistent notifications; critical alerts (`Leak Detected`, `Critical Low Water`, `Controller Offline`) also trigger high-priority mobile push (`notify.phone_alerts`) and SMTP email (`notify.send_message` → `notify.email_alerts`, HA UI SMTP integration). Notifications auto-dismiss after recovery.
+- **Dashboard ([`dashboard.yaml`](../homeassistant/dashboard.yaml)):** Sections + Tile view (`Hydroponic Tower`) with conditional Active Alerts, status tiles, pump controls, 24 h temperature history (stored by HA Recorder), and raw contact diagnostics.
+
+**Pending pump delivery:** Steps 7, 8, 9B, 11, and 12 in [hydroponic-tower-phase-1-assembly.md](../hydroponic-tower-phase-1-assembly.md) (standalone pump bucket test, `K1` + `F2` power wiring, VR harness pinout/backfeed check, enclosure & bucket mounts, and full hydraulic commissioning).

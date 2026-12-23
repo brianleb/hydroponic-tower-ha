@@ -6,17 +6,17 @@ Assemble and test the controller on a workbench before mounting it permanently. 
 
 | Component | Model / specification |
 |---|---|
-| Controller | KinCony KC868-A6v3 |
-| Pump | ZKSJ DC26A-1240VR, 12 V DC |
-| Power supplies | Separate adapters supplied with controller and pump |
-| Float switches | XSL-3508-P (assumed) |
-| Water temperature | Waterproof DS18B20 (assumed) |
-| Leak detector | Tokatuker B08WWXK2P7 (assumed) |
+| Controller | KinCony KC868-A6v3 (`KC868-A6-V3.0`, verified) |
+| Pump | ZKSJ DC26A-1240VR, 12 V DC (on order) |
+| Power supplies | Controller: verified 12 V / 2 A (12.2 V DC unloaded); pump adapter pending |
+| Float switches | 2× vertical mechanical float switches (flipped to fail-safe `UP = closed`) |
+| Water temperature | Waterproof DS18B20 (verified, ROM `0x61000000c7b98928`) |
+| Leak detector | Tokatuker 9–15 V wired leak detector + floor probe (verified) |
 | Fuse holders | VANTRONIK 16 AWG MINI/ATM |
-| Fuses | Provisional 2 A, subject to actual ratings and measurements |
+| Fuses | `F1`: 2 A MINI installed; `F2` provisional 2 A pending pump current measurement |
 | Connectors | WAGO 221 assortment |
 | Wire | 18–20 AWG power; 22–24 AWG signals, as appropriate |
-| Other supplies | Enclosure, cable glands, standoffs, heat shrink, labels, optional ferrules, USB-C data cable, tubing and clamps |
+| Other supplies | Enclosure, cable glands, standoffs/DIN rail, heat shrink, labels, optional ferrules, USB-C data cable, tubing and clamps |
 
 Only the controller and pump were finalized previously. Confirm that the other delivered parts match the assumptions above.
 
@@ -26,7 +26,7 @@ Only the controller and pump were finalized previously. Confirm that the other d
 - Unplug both adapters before modifying wiring. Do not join their positive outputs.
 - Do not run the pump dry. Keep its external motor controller dry.
 - Verify actual connector pinouts, relay DC load rating, supply polarity and current ratings before connecting loads.
-- The wiring below is based on the previously identified board revision and manufacturer documentation; inspect the actual board. The YAML is a proposed commissioning configuration, not compiled or physically tested.
+- The compiled, bench-verified ESPHome firmware is tracked in [esphome/hydroponic-tower.yaml](./esphome/hydroponic-tower.yaml) (with Home Assistant alert automations and dashboard in [homeassistant/](./homeassistant/README.md)); inline YAML blocks in Steps 3C and 10 below are simplified reference excerpts.
 - Software interlocks are not independent hardware protection; do not rely on this system as a certified flood-prevention device.
 
 ## 2. Assembly checklist
@@ -40,7 +40,7 @@ Only the controller and pump were finalized previously. Confirm that the other d
 - [ ] Step 7 — Test pump independently
 - [ ] Step 8 — Wire pump power through Relay 1
 - [ ] Step 9 — Test and connect analog speed control *(9A DAC bench check done; 9B pump VR pending)*
-- [x] Step 10 — Implement and test local interlocks *(bench verified without pump; re-verify under load and Wi-Fi outage)*
+- [x] Step 10 — Implement and test local interlocks *(bench verified without pump; HA alerts & dashboard live in [homeassistant/](./homeassistant/README.md); re-verify under load and Wi-Fi outage)*
 - [ ] Step 11 — Mount components and install plumbing
 - [ ] Step 12 — Commission complete tower
 
@@ -55,12 +55,12 @@ Locate these terminals by their actual silkscreen labels. Consult the board docu
 | Terminal | Function |
 |---|---|
 | 12V / GND | Controller adapter |
-| IN1 / digital input GND | Low-water warning float |
-| IN2 / digital input GND | Critical low-water float |
-| IN3 / digital input GND | Leak detector contact |
-| W1 sensor power / data / GND | DS18B20 |
-| DA-1 / analog GND | Pump speed command |
-| Relay 1 COM / NO | Pump power switching |
+| IN1 (`DI-1`, Block 2 pin 7) / Input GND (pin 1) | Low-water warning float |
+| IN2 (`DI-2`, Block 2 pin 6) / Input GND (pin 1) | Critical low-water float |
+| IN3 (`DI-3`, Block 2 pin 5) / Input GND (pin 1) | Leak detector contact |
+| W1 (`IO-1`, Block 3 pins 7/6/4: `3.3V`/data/`GND`) | DS18B20 |
+| GP8403 `ch 0` (**Block 3 pin 3**, labeled `DA-2` on diagram) / `GND` (pin 1) | Pump speed command (0–5 V) |
+| Relay 1 (`K1`, leftmost/coin-cell end) `COM` / `NO` | Pump power switching |
 | USB-C | Firmware installation |
 
 ### Pump connections
@@ -73,11 +73,11 @@ Use a multimeter in DC voltage mode to check each adapter before connecting it. 
 
 | Check | Expected / record |
 |---|---|
-| Controller adapter voltage | Approximately 12 V DC: ____ |
-| Controller adapter current rating | ____ A |
+| Controller adapter voltage | Approximately 12 V DC: **12.2 V DC (verified)** |
+| Controller adapter current rating | **2 A (verified)** |
 | Pump adapter voltage | Approximately 12 V DC: ____ |
 | Pump adapter current rating | At least 1 A per earlier pump specifications: ____ A |
-| Connector polarity | Matches device: ____ |
+| Connector polarity | Matches device: **controller verified** / pump ____ |
 
 Check the markings and documentation for both adapters. Confirm they are isolated outputs suitable for a shared signal ground before connecting the DAC to the pump later.
 
@@ -134,7 +134,7 @@ If an adapter current-limits below the fuse's opening current, the fuse may not 
 
 **Keep the pump physically disconnected during this stage.** This configuration exposes the raw relay and DAC for testing; it does not yet include safety interlocks.
 
-The validated `esp-idf` commissioning firmware used on the board (including `USB_SERIAL_JTAG` logging, encrypted API/OTA, fallback AP, and local web UI on port 80) is tracked in [esphome/hydroponic-tower.yaml](./esphome/hydroponic-tower.yaml) alongside [esphome/secrets.example.yaml](./esphome/secrets.example.yaml). See [docs/kincony-kc868-a6v3-setup.md](./docs/kincony-kc868-a6v3-setup.md) for local CLI build and flashing steps.
+The validated `esp-idf` firmware currently live on the board (upgraded with Step 10 local safety interlocks, `on_boot` DAC zeroing, `power_save_mode: none`, `°F` reservoir temperature, human-friendly alert entities, `System Status`, `USB_SERIAL_JTAG` logging, encrypted API/OTA, fallback AP, and local web UI on port 80) is tracked in [esphome/hydroponic-tower.yaml](./esphome/hydroponic-tower.yaml) alongside [esphome/secrets.example.yaml](./esphome/secrets.example.yaml). See [docs/kincony-kc868-a6v3-setup.md](./docs/kincony-kc868-a6v3-setup.md) for local CLI build and flashing steps.
 
 Merge your generated API encryption and OTA credentials into the appropriate sections. Use the web server only on a trusted local network and remove it when no longer needed.
 
@@ -447,11 +447,11 @@ The previously identified pinout is:
 
 | Pump VR wire | Function | Proposed connection |
 |---|---|---|
-| Yellow | 0–5 V command | KinCony DA-1 |
-| Black | Signal ground | KinCony analog GND |
+| Yellow | 0–5 V command | **Block 3 pin 3** (`GP8403 ch 0`; labeled `DA-2` on KinCony's diagram) |
+| Black | Signal ground | **Block 3 pin 1** (`DAC GND`) |
 | Red | 5 V reference output | Leave disconnected and individually insulated |
 
-Do not assume colors are definitive. Do not connect the pump's 5 V reference output to DA-1 or to an external supply. Disconnect the original potentiometer from the command circuit before using the DAC. Prefer a mating connector rather than cutting the original harness.
+Do not assume colors are definitive. Do not connect the pump's 5 V reference output to the DAC output or to an external supply. Disconnect the original potentiometer from the command circuit before using the DAC. Prefer a mating connector rather than cutting the original harness.
 
 The proposed direct connection requires both supplies to support a common DC signal reference and the pump input to accept an externally driven 0–5 V signal. Confirm the pump controller tolerates the DAC connection when its power is switched off (avoid backfeeding an unpowered controller). If uncertain, defer the DAC connection until the manufacturer confirms this or an appropriate isolation/disconnection method is implemented.
 
@@ -555,7 +555,7 @@ Indent it within each of the two sensor definitions, at the same level as `pin:`
                       level: !lambda 'return x / 100.0;'
 ```
 
-Validate, flash and test. This is example YAML; it has not been compiled or tested on the actual hardware. Test for unexpected DAC output or relay activation at boot/reset, including when the pump adapter is energized and the controller is not. If the DAC does not reliably go to zero or there is evidence of backfeeding, resolve that before connecting the pump. The sample does not implement a persistent fault latch; it leaves the pump off until a new start request while the contacts are safe.
+The live compiled and bench-tested firmware in [esphome/hydroponic-tower.yaml](./esphome/hydroponic-tower.yaml) implements these interlocks plus `on_boot` DAC zeroing, `°F` temperature conversion, alert sensors, and `System Status`. Re-test for unexpected DAC output or relay activation at boot/reset once the pump adapter is wired (including when the pump adapter is energized and the controller is not). If the DAC does not reliably go to zero or there is evidence of backfeeding, resolve that before connecting the pump. The firmware does not implement a persistent fault latch; it leaves the pump off until a new start request while the contacts are safe.
 
 ### 10D. Safety acceptance tests
 
@@ -586,8 +586,8 @@ Keep the pump disconnected. Use a voltmeter on the switched pump supply or an ap
 
 An approximately 250 × 200 × 100 mm IP65/IP66 enclosure is a starting point; verify internal clearance with the actual components. A previously reported board size was 148 × 106 mm.
 
-1. Mount KinCony on appropriately sized standoffs on the removable mounting plate.
-2. Mount the leak detector electronics and external pump controller in dry, protected positions with sufficient space and ventilation as required.
+1. Mount the KinCony (`148 × 106 mm`) and Tokatuker leak detector module on a DIN rail (both have built-in DIN-rail clips) or appropriately sized standoffs on the removable mounting plate.
+2. Mount the external pump controller in a dry, protected position with sufficient space and ventilation as required.
 3. Keep fuses, WAGO connectors, terminal screws and USB access accessible.
 4. Install cable glands sized to the actual cable diameters, preferably on the bottom.
 5. Label all cables and provide strain relief and drip loops.
@@ -690,23 +690,23 @@ Inspect tubing, water distribution, pump noise, temperature, electrical connecti
 
 | Source | Destination |
 |---|---|
-| Controller adapter + | F1 → KinCony 12V |
-| Controller adapter − | KinCony GND |
-| Fused controller +12 V | Leak detector POWER+ (branch protection if needed) |
+| Controller adapter + | F1 (2 A MINI) → WAGO → KinCony 12V |
+| Controller adapter − | WAGO → KinCony GND |
+| Fused controller +12 V (downstream of F1) | Leak detector POWER+ |
 | Controller adapter GND | Leak detector POWER− |
-| Pump adapter + | F2 → Relay 1 COM |
-| Relay 1 NO | Pump controller +12 V |
+| Pump adapter + | F2 → Relay `K1` COM (middle orange screw, coin-cell end) |
+| Relay `K1` NO (outer coin-cell corner screw) | Pump controller +12 V |
 | Pump adapter − | Pump controller GND |
-| Low float wire 1 | IN1 |
-| Low float wire 2 | Input GND |
-| Critical float wire 1 | IN2 |
-| Critical float wire 2 | Input GND |
-| Leak detector COM | Input GND |
-| Leak detector NC | IN3 |
+| Low float wire 1 | Block 2 pin 7 (`DI-1`) |
+| Low float wire 2 | `Input GND` WAGO → Block 2 pin 1 (`GND`) |
+| Critical float wire 1 | Block 2 pin 6 (`DI-2`) |
+| Critical float wire 2 | `Input GND` WAGO → Block 2 pin 1 (`GND`) |
+| Leak detector COM | `Input GND` WAGO → Block 2 pin 1 (`GND`) |
+| Leak detector NC | Block 2 pin 5 (`DI-3`) |
 | Leak probe wires | Detector T1/T2 |
-| DS18B20 VDD | W1 sensor supply |
-| DS18B20 data | W1 data |
-| DS18B20 ground | W1 GND |
+| DS18B20 VDD (Red) | Block 3 pin 7 (`3.3V`, measured 3.31 V) |
+| DS18B20 data (Yellow/White) | Block 3 pin 6 (`IO-1`, GPIO15) |
+| DS18B20 ground (Black) | Block 3 pin 4 (`GND`) |
 | Pump VR yellow (verify) | Block 3 pin 3 (`GP8403 ch 0`, 0–5 V), after interface verification |
 | Pump VR black (verify) | Block 3 pin 1 (`DAC GND`), after interface verification |
 | Pump VR red (verify) | Insulated and disconnected |
@@ -715,15 +715,15 @@ Inspect tubing, water distribution, pump noise, temperature, electrical connecti
 
 | Event | Desired response |
 |---|---|
-| Normal operation | Local irrigation cycle (future firmware step) |
-| Low water | Warning (Home Assistant alert to be configured) |
-| Critical water | Pump shutdown |
-| Leak | Pump shutdown; explicit restart required |
-| Critical float disconnected | Pump shutdown |
-| Wi-Fi / Home Assistant unavailable | Local logic continues |
+| Normal operation | Local irrigation cycle (future firmware step after hydraulic commissioning) |
+| Low water | Warning (web UI + HA persistent notification after 15 s; pump continues) |
+| Critical water | Immediate local pump shutdown; HA notification + critical phone push + email (5 s) |
+| Leak | Immediate local pump shutdown (no auto-restart); HA notification + critical phone push + email |
+| Critical float disconnected | Immediate local pump shutdown |
+| Wi-Fi / Home Assistant unavailable | Local logic continues; HA alerts if controller offline > 2 min |
 | Controller power failure | Relay opens |
-| Controller power restored | Safe initialization; manual start during commissioning |
-| Temperature probe failure | Warning (to be configured); irrigation remains available |
+| Controller power restored | Safe initialization (`K1` open, DAC 0 V); manual start during commissioning |
+| Temperature out of 59–80 °F or probe failure | Warning (web UI + HA persistent notification); irrigation remains available |
 
 ## Outstanding checks and next steps
 
@@ -731,10 +731,11 @@ Inspect tubing, water distribution, pump noise, temperature, electrical connecti
 - [x] Verify relay DC rating (`JQC-3FF-12VDC-1ZS(551)`: 28–30 V DC / 210 W max; re-check inrush once pump arrives).
 - [x] Verify DS18B20 wire functions and W1 supply (`3.31 V`, address `0x61000000c7b98928`).
 - [ ] Verify received VR pinout, 0–5 V command range and unpowered-input behavior.
-- [ ] Confirm actual startup current and final fuse ratings.
+- [ ] Confirm actual startup current and final fuse ratings (`F2`).
 - [ ] Establish minimum operating and starting speed under tower load.
-- [x] Validate and test ESPHome firmware on the actual board *(Step 10 interlocks live via OTA)*.
-- [ ] Configure autonomous irrigation timing, fault latching as needed, and Home Assistant alerts only after manual commissioning is complete.
+- [x] Validate and test ESPHome firmware on the actual board *(Step 10 interlocks + alerts live via OTA)*.
+- [x] Configure Home Assistant alerts and dashboard *(live in [homeassistant/](./homeassistant/README.md); end-to-end physical wet-probe → HA Active Alerts + phone push + SMTP email verified)*.
+- [ ] Configure autonomous local irrigation timing and remove/restrict `web_server` after hydraulic commissioning is complete.
 
 ## Reference links
 

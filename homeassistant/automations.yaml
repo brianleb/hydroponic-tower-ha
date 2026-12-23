@@ -1,0 +1,230 @@
+# Home Assistant alert automations for Hydroponic Tower (ESPHome).
+# Define `notify.phone_alerts` (notify group) and rename your HA UI SMTP notify
+# entity to `notify.email_alerts` (see homeassistant/README.md) so this file
+# stays generic and copy-pastes into HA unchanged without committing personal info.
+#
+# Severity routing:
+# - CRITICAL (Leak, Critical Low Water, Controller Offline):
+#     HA persistent notification + high-priority mobile push + email
+# - WARNING (Low Water, Water Temperature out of 59-80 F or probe fault):
+#     HA persistent notification only (visible in HA and web UI)
+
+- id: hydro_alert_leak_detected
+  alias: "Hydroponic Tower - CRITICAL: Leak Detected"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_leak_detected
+      to: "on"
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: hydro_leak_alert
+        title: "CRITICAL: Hydroponic Tower Leak Detected"
+        message: >-
+          Water was detected by the floor leak probe (or the detector signal
+          wire opened). The controller locally stopped the pump. Inspect the
+          tower and reservoir before restarting.
+    - action: notify.phone_alerts
+      data:
+        title: "CRITICAL: Hydroponic Tower Leak"
+        message: "Leak detected — pump stopped locally. Check the tower now."
+        data:
+          tag: hydro_leak_alert
+          channel: "Hydroponic Critical"
+          importance: high
+          ttl: 0
+          priority: high
+          color: "#D32F2F"
+          sticky: true
+          push:
+            interruption-level: critical
+    - action: notify.send_message
+      target:
+        entity_id: notify.email_alerts
+      data:
+        title: "[CRITICAL] Hydroponic Tower — Leak Detected"
+        message: >-
+          Water was detected at the hydroponic tower floor probe (or the leak
+          detector signal wire disconnected). The KinCony controller stopped
+          the pump locally and will not auto-restart.
+
+- id: hydro_alert_leak_cleared
+  alias: "Hydroponic Tower - Clear Leak Notification"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_leak_detected
+      to: "off"
+      for: "00:00:10"
+  actions:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: hydro_leak_alert
+
+- id: hydro_alert_critical_low_water
+  alias: "Hydroponic Tower - CRITICAL: Critical Low Water"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_critical_low_water
+      to: "on"
+      for: "00:00:05"
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: hydro_critical_water_alert
+        title: "CRITICAL: Hydroponic Tower Critical Low Water"
+        message: >-
+          Critical low-water float tripped. The controller stopped the pump
+          locally to prevent dry running. Refill the reservoir before restarting.
+    - action: notify.phone_alerts
+      data:
+        title: "CRITICAL: Hydroponic Tower Low Water"
+        message: "Critical low-water shutoff tripped — pump stopped. Refill reservoir."
+        data:
+          tag: hydro_critical_water_alert
+          channel: "Hydroponic Critical"
+          importance: high
+          ttl: 0
+          priority: high
+          color: "#D32F2F"
+          sticky: true
+          push:
+            interruption-level: critical
+    - action: notify.send_message
+      target:
+        entity_id: notify.email_alerts
+      data:
+        title: "[CRITICAL] Hydroponic Tower — Critical Low Water Shutoff"
+        message: >-
+          The critical low-water float opened for more than 5 seconds. The
+          controller stopped the pump locally to prevent dry running. Refill
+          the reservoir and verify before restarting the pump.
+
+- id: hydro_alert_critical_water_cleared
+  alias: "Hydroponic Tower - Clear Critical Water Notification"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_critical_low_water
+      to: "off"
+      for: "00:00:10"
+  actions:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: hydro_critical_water_alert
+
+- id: hydro_alert_controller_offline
+  alias: "Hydroponic Tower - CRITICAL: Controller Offline"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_controller_status
+      to: "off"
+      for: "00:02:00"
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: hydro_offline_alert
+        title: "CRITICAL: Hydroponic Tower Controller Offline"
+        message: >-
+          The KinCony KC868-A6v3 controller has been unreachable for 2 minutes.
+          Check 12 V power, fuse F1, and Wi-Fi connectivity.
+    - action: notify.phone_alerts
+      data:
+        title: "CRITICAL: Hydroponic Tower Offline"
+        message: "Controller has been offline for 2 minutes. Check power/Wi-Fi."
+        data:
+          tag: hydro_offline_alert
+          channel: "Hydroponic Critical"
+          importance: high
+          ttl: 0
+          priority: high
+          color: "#D32F2F"
+          sticky: true
+          push:
+            interruption-level: critical
+    - action: notify.send_message
+      target:
+        entity_id: notify.email_alerts
+      data:
+        title: "[CRITICAL] Hydroponic Tower — Controller Offline"
+        message: >-
+          The hydroponic tower ESPHome controller has been offline for 2 minutes.
+          Local safety interlocks continue if powered, but check 12 V supply,
+          fuse F1, and Wi-Fi status.
+
+- id: hydro_alert_controller_online
+  alias: "Hydroponic Tower - Clear Offline Notification"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_controller_status
+      to: "on"
+      for: "00:00:15"
+  actions:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: hydro_offline_alert
+
+- id: hydro_alert_low_water_warning
+  alias: "Hydroponic Tower - WARNING: Low Water"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_low_water
+      to: "on"
+      for: "00:00:15"
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: hydro_low_water_warning
+        title: "WARNING: Hydroponic Tower Low Water"
+        message: >-
+          Low-water warning float tripped. Pump continues operating, but top up
+          the reservoir soon before reaching critical shutoff.
+
+- id: hydro_alert_low_water_cleared
+  alias: "Hydroponic Tower - Clear Low Water Warning"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_low_water
+      to: "off"
+      for: "00:00:15"
+  actions:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: hydro_low_water_warning
+
+- id: hydro_alert_water_temp_warning
+  alias: "Hydroponic Tower - WARNING: Reservoir Temperature Out of Range"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_water_temperature_alert
+      to: "on"
+      for: "00:01:00"
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: hydro_temp_warning
+        title: "WARNING: Hydroponic Tower Water Temperature"
+        message: >-
+          Reservoir temperature is out of the 59–80 °F range or the DS18B20
+          probe failed (current reading:
+          {{ states('sensor.office_hydroponic_tower_reservoir_temperature') }} °F).
+
+- id: hydro_alert_water_temp_cleared
+  alias: "Hydroponic Tower - Clear Temperature Warning"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.office_hydroponic_tower_water_temperature_alert
+      to: "off"
+      for: "00:01:00"
+  actions:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: hydro_temp_warning

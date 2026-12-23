@@ -39,14 +39,15 @@ Costs are rough planning allowances, not current retail quotes. Excludes recurri
 ### Completion criteria
 
 - [ ] Establish reliable pump starting speed and flow through the installed tower.
-- [ ] Verify all electrical connections and safe behavior during boot, reset and loss of power.
-- [ ] Test critical-low and leak shutdown, including signal wire disconnection.
-- [ ] Confirm that a cleared leak fault does not automatically restart irrigation.
+- [ ] Verify all electrical connections and safe behavior during boot, reset and loss of power *(bench-verified without pump; re-verify under pump load and unpowered backfeed)*.
+- [ ] Test critical-low and leak shutdown, including signal wire disconnection *(bench-verified without pump; re-verify under pump load)*.
+- [ ] Confirm that a cleared leak fault does not automatically restart irrigation *(bench-verified without pump; re-verify under pump load)*.
+- [x] Configure Home Assistant integration, alert routing (persistent notifications, critical phone push, critical email), and Phase 1 dashboard.
 - [ ] Implement and test autonomous irrigation scheduling.
 - [ ] Confirm local operation without HA or Wi-Fi.
 - [ ] Complete supervised water-only testing before adding plants or nutrients.
 
-See [hydroponic-tower-phase-1-assembly.md](./hydroponic-tower-phase-1-assembly.md) for detailed assembly instructions, [docs/kincony-kc868-a6v3-setup.md](./docs/kincony-kc868-a6v3-setup.md) for verified KinCony bench bring-up notes, and [esphome/hydroponic-tower.yaml](./esphome/hydroponic-tower.yaml) for the Phase 1 commissioning firmware.
+See [hydroponic-tower-phase-1-assembly.md](./hydroponic-tower-phase-1-assembly.md) for detailed assembly instructions, [docs/kincony-kc868-a6v3-setup.md](./docs/kincony-kc868-a6v3-setup.md) for verified KinCony bench bring-up notes, [esphome/hydroponic-tower.yaml](./esphome/hydroponic-tower.yaml) for the Phase 1 firmware, and [homeassistant/README.md](./homeassistant/README.md) for Home Assistant alerts and dashboard.
 
 ## Phase 2 — Environmental monitoring and lighting
 
@@ -208,21 +209,21 @@ This is a conceptual assignment; confirm board revision, relay DC ratings, power
 
 | Resource | Proposed assignment |
 |---|---|
-| Relay 1 | Circulation pump |
+| Relay 1 (`K1`, coin-cell end) | Circulation pump |
 | Relay 2 | Freshwater refill |
 | Relay 3 | Nutrient A dosing |
 | Relay 4 | Nutrient B dosing |
 | Relay 5 | pH adjustment |
 | Relay 6 | Spare or additional dosing |
-| Digital input 1 | Low-water warning |
-| Digital input 2 | Critical-low shutdown |
-| Digital input 3 | Leak detection |
+| Digital input 1 (`DI-1`) | Low-water warning |
+| Digital input 2 (`DI-2`) | Critical-low shutdown |
+| Digital input 3 (`DI-3`) | Leak detection |
 | Digital input 4 | High-water shutdown |
 | Digital input 5 | Freshwater tank level |
 | Digital input 6 | Spare |
-| DAC 1 | Circulation pump speed |
-| DAC 2 | Spare |
-| 1-Wire | Reservoir temperature |
+| DAC `ch 0` (Block 3 pin 3) | Circulation pump speed |
+| DAC `ch 1` (Block 3 pin 2) | Spare |
+| 1-Wire (`IO-1`, GPIO15) | Reservoir temperature |
 | I²C / RS485 / additional GPIO | Instrumentation and expansion as required |
 
 ### Proposed control sequence
@@ -283,7 +284,7 @@ Treat each growing cycle as a longitudinal dataset: record plant type, planting 
 
 ## Eventual Home Assistant dashboard
 
-Illustrative values only — not measured data or recommended target values.
+A Phase 1 Sections dashboard covering alerts, status, pump controls, 24 h reservoir temperature (`°F`, 59–80 °F bounds), and raw contact diagnostics is live in [homeassistant/dashboard.yaml](./homeassistant/dashboard.yaml). Illustrative target view for all phases (not measured data or recommended target values):
 
 | Entity | Example value |
 |---|---|

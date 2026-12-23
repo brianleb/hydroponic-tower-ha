@@ -1,0 +1,1 @@
+import"./client.avatar_LoyvGzf9.en.esm.js";

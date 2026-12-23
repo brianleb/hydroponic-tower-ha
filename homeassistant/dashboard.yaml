@@ -1,0 +1,244 @@
+# Home Assistant Lovelace Sections dashboard for Hydroponic Tower (built-in cards only).
+# Deployed in HA at url_path: `hydroponic-tower` (or paste into Raw configuration editor).
+
+views:
+  - title: Hydroponic Tower
+    path: hydroponic-tower
+    icon: mdi:sprout
+    type: sections
+    max_columns: 3
+    badges:
+      - type: entity
+        entity: sensor.office_hydroponic_tower_system_status
+        name: Status
+        show_name: true
+        show_state: true
+      - type: entity
+        entity: sensor.office_hydroponic_tower_reservoir_temperature
+        name: Reservoir
+        show_name: true
+        show_state: true
+      - type: entity
+        entity: binary_sensor.office_hydroponic_tower_controller_status
+        name: Controller
+        show_name: true
+        show_state: true
+    sections:
+      # --- Active alert banners (hidden automatically when everything is OK) ---
+      - type: grid
+        visibility:
+          - condition: or
+            conditions:
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_leak_detected
+                state: "on"
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_critical_low_water
+                state: "on"
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_controller_status
+                state: "off"
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_low_water
+                state: "on"
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_water_temperature_alert
+                state: "on"
+        cards:
+          - type: heading
+            heading: Active Alerts
+            heading_style: title
+            icon: mdi:alert-octagon
+          - type: markdown
+            title: "CRITICAL: Leak Detected"
+            grid_options:
+              columns: 12
+              rows: auto
+            visibility:
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_leak_detected
+                state: "on"
+            content: >-
+              **Water detected at floor probe** (or signal wire open). Pump was
+              stopped locally and will not auto-restart.
+          - type: markdown
+            title: "CRITICAL: Critical Low Water"
+            grid_options:
+              columns: 12
+              rows: auto
+            visibility:
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_critical_low_water
+                state: "on"
+            content: >-
+              **Critical low-water float tripped.** Pump was stopped locally to
+              prevent dry running. Refill reservoir before restarting.
+          - type: markdown
+            title: "CRITICAL: Controller Offline"
+            grid_options:
+              columns: 12
+              rows: auto
+            visibility:
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_controller_status
+                state: "off"
+            content: >-
+              **KinCony KC868-A6v3 is unreachable.** Check 12 V power, fuse F1,
+              and Wi-Fi.
+          - type: markdown
+            title: "WARNING: Low Water"
+            grid_options:
+              columns: 12
+              rows: auto
+            visibility:
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_low_water
+                state: "on"
+            content: "Reservoir level is below the low-water float. Plan a refill soon."
+          - type: markdown
+            title: "WARNING: Water Temperature"
+            grid_options:
+              columns: 12
+              rows: auto
+            visibility:
+              - condition: state
+                entity: binary_sensor.office_hydroponic_tower_water_temperature_alert
+                state: "on"
+            content: >-
+              Reservoir temperature is outside **59–80 °F** or probe unavailable
+              (current: **{{ states('sensor.office_hydroponic_tower_reservoir_temperature') }} °F**).
+
+      # --- Safety & water status ---
+      - type: grid
+        cards:
+          - type: heading
+            heading: Safety & Water Status
+            heading_style: title
+            icon: mdi:shield-check
+          - type: tile
+            entity: sensor.office_hydroponic_tower_system_status
+            name: System Status
+            icon: mdi:shield-check
+            grid_options:
+              columns: 12
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_leak_detected
+            name: Leak Detected
+            color: red
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_critical_low_water
+            name: Critical Low Water
+            color: red
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_low_water
+            name: Low Water
+            color: amber
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_water_temperature_alert
+            name: Water Temp Alert
+            color: amber
+            grid_options:
+              columns: 6
+              rows: 1
+
+      # --- Pump controls ---
+      - type: grid
+        cards:
+          - type: heading
+            heading: Pump Control
+            heading_style: title
+            icon: mdi:water-pump
+          - type: tile
+            entity: switch.office_hydroponic_tower_circulation_pump
+            name: Circulation Pump
+            icon: mdi:water-pump
+            features:
+              - type: toggle
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: tile
+            entity: number.office_hydroponic_tower_pump_speed_command
+            name: Pump Speed Command
+            icon: mdi:speedometer
+            features:
+              - type: numeric-input
+                style: slider
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: tile
+            entity: button.office_hydroponic_tower_restart_controller
+            name: Restart Controller
+            icon: mdi:restart
+            grid_options:
+              columns: 6
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_controller_status
+            name: Controller Online
+            grid_options:
+              columns: 6
+              rows: 1
+
+      # --- Reservoir temperature ---
+      - type: grid
+        cards:
+          - type: heading
+            heading: Reservoir Temperature
+            heading_style: title
+            icon: mdi:thermometer-water
+          - type: tile
+            entity: sensor.office_hydroponic_tower_reservoir_temperature
+            name: Reservoir Temperature (59–80 °F)
+            features:
+              - type: trend-graph
+                hours_to_show: 24
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: history-graph
+            hours_to_show: 24
+            grid_options:
+              columns: full
+              rows: 4
+            entities:
+              - entity: sensor.office_hydroponic_tower_reservoir_temperature
+                name: Reservoir Temp
+                color: "#03a9f4"
+
+      # --- Raw hardware contact diagnostics ---
+      - type: grid
+        cards:
+          - type: heading
+            heading: Raw Contact Diagnostics
+            heading_style: subtitle
+            icon: mdi:electric-switch
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_low_float_contact
+            name: Low Float
+            grid_options:
+              columns: 4
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_critical_float_contact
+            name: Critical Float
+            grid_options:
+              columns: 4
+              rows: 1
+          - type: tile
+            entity: binary_sensor.office_hydroponic_tower_leak_detector_contact
+            name: Leak Contact
+            grid_options:
+              columns: 4
+              rows: 1

@@ -2,17 +2,18 @@
 
 An indoor, 3D-printed hydroponic tower designed for Home Assistant and ESPHome. The goal is Gardyn-like scheduled watering and lighting, water-level and temperature monitoring, leak alerts, and optional camera and pH/EC monitoring.
 
-Phase 1 controller electronics, sensors, 0–5 V DAC, and local safety interlocks are bench-verified on the KinCony KC868-A6v3; awaiting pump delivery for hydraulic commissioning. Check the [build status](./HYDROPONICS-REFERENCE.md#build-status) and [KinCony bench setup](./docs/kincony-kc868-a6v3-setup.md) for verified hardware details.
+Phase 1 controller electronics, sensors, 0–5 V DAC, local safety interlocks, and Home Assistant alerts/dashboard are bench-verified and live on the KinCony KC868-A6v3; awaiting pump delivery for hydraulic commissioning. Check the [build status](./HYDROPONICS-REFERENCE.md#build-status) and [KinCony bench setup](./docs/kincony-kc868-a6v3-setup.md) for verified hardware details.
 
 This project was drafted with AI assistance.
 
 ## Contents
 
 - [KinCony KC868-A6v3 bench setup](./docs/kincony-kc868-a6v3-setup.md): verified hardware pinout, fuse sizing, ESPHome CLI flashing, and bench verification (with vendor diagrams in [docs/kincony-kc868-a6v3/](./docs/kincony-kc868-a6v3/)).
-- [ESPHome firmware](./esphome/hydroponic-tower.yaml): Phase 1 interlocked controller config with local safety interlocks, `on_boot` DAC zeroing, local web UI (`port: 80`), OTA, I²C, `K1` relay, floats, leak detector, 1-Wire DS18B20, and 5 V DAC; copy [secrets template](./esphome/secrets.example.yaml) to gitignored `esphome/secrets.yaml`.
+- [ESPHome firmware](./esphome/hydroponic-tower.yaml): Phase 1 interlocked controller config with local safety interlocks, human-friendly alert sensors (`°F`, 59–80 °F bounds), `System Status`, `on_boot` DAC zeroing, `power_save_mode: none`, local web UI (`port: 80`), OTA, I²C, `K1` relay, floats, leak detector, 1-Wire DS18B20, and 5 V DAC; copy [secrets template](./esphome/secrets.example.yaml) to gitignored `esphome/secrets.yaml`.
+- [Home Assistant alerts & dashboard](./homeassistant/README.md): alert routing ([automations.yaml](./homeassistant/automations.yaml)) for HA notifications, critical phone push, and critical emails, plus a built-in Lovelace Sections dashboard ([dashboard.yaml](./homeassistant/dashboard.yaml)).
 - [Phase 1 assembly guide](./hydroponic-tower-phase-1-assembly.md): complete wiring, sensor testing, safety interlocks, and hydraulic commissioning plan.
 - [Project roadmap](./hydroponic-tower-project-roadmap.md): phased expansion from core irrigation to monitoring and analytics.
-- [Tower reference](./HYDROPONICS-REFERENCE.md): proposed pump and sensor controls, alerts and build plan.
+- [Tower reference](./HYDROPONICS-REFERENCE.md): current architecture, controls, alerts and build plan.
 - [Printed parts](./PRINTED-PARTS.md): inventory, mounting, water paths and fit.
 - [Model dimensions](./MODEL-DIMENSIONS.md): per-file bounding boxes.
 - [Model files](./models/) and [attribution](./ATTRIBUTION.md): the redistributed models, vendor diagrams, and their licenses. [Local-only files](./local-only/) are ignored by git except for their README.
@@ -41,10 +42,10 @@ Under consideration, not used yet (files not in this repository):
 
 ## Controller reference
 
-The [original Arduino controller](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) includes firmware, PCB files and a Windows GUI (GPL-3.0). The [proposed ESPHome controller](./HYDROPONICS-REFERENCE.md#proposed-architecture) is a separate design; no upstream code or files are reused.
+The [original Arduino controller](https://github.com/laszlodaniel/ModularHydroponicTowerGarden) includes firmware, PCB files and a Windows GUI (GPL-3.0). The [ESPHome controller](./HYDROPONICS-REFERENCE.md#architecture) is a separate design; no upstream code or files are reused.
 
 ## Licenses
 
-Documentation and future ESPHome configuration and wiring notes by [@brianleb](https://github.com/brianleb) are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ([full text](./LICENSE)).
+Documentation, ESPHome/Home Assistant configuration, and wiring notes by [@brianleb](https://github.com/brianleb) are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ([full text](./LICENSE)).
 
 Models keep their authors' licenses. All models included here are CC BY-NC-SA 4.0; do not sell the files or prints. The MakerWorld bulkhead license does not permit redistribution.

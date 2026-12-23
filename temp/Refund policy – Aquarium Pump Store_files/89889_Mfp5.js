@@ -1,0 +1,1 @@
+var sb_config={settings:{is_enabled_user_role_restriction:0,is_disable_widget_non_loggedin_user:0},bonus_settings:[],widget:[],last_modified:1727344213,site_custom_config:[],shop_url:"https:\/\/www.wavemakerpump.com",site_status:1}

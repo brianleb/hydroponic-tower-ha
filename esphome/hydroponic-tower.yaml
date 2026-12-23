@@ -1,4 +1,4 @@
-# Phase 1 interlocked firmware for KinCony KC868-A6v3 (Step 10).
+# Phase 1 interlocked firmware for KinCony KC868-A6v3 (Step 10 + Alerts).
 # Local safety interlocks run on the controller independent of Wi-Fi / HA.
 # Manual start/stop only; automatic irrigation scheduling comes after hydraulic tests.
 
@@ -35,6 +35,7 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  power_save_mode: none
   reboot_timeout: 0s
   ap:
     ssid: "Hydroponic-Tower Fallback"
@@ -114,18 +115,24 @@ switch:
       - switch.turn_off: pump_relay
 
 binary_sensor:
+  # --- Raw dry-contact inputs (ON = closed/safe, OFF = open/fault) ---
   - platform: gpio
     name: "Low Float Contact"
     id: low_float
+    entity_category: diagnostic
     pin:
       pcf8574: input_hub
       number: 0
       mode: INPUT
       inverted: true
+    on_state:
+      then:
+        - component.update: system_status
 
   - platform: gpio
     name: "Critical Float Contact"
     id: critical_float
+    entity_category: diagnostic
     pin:
       pcf8574: input_hub
       number: 1
@@ -134,10 +141,14 @@ binary_sensor:
     on_release:
       then:
         - switch.turn_off: circulation_pump
+    on_state:
+      then:
+        - component.update: system_status
 
   - platform: gpio
     name: "Leak Detector Contact"
     id: leak_contact
+    entity_category: diagnostic
     pin:
       pcf8574: input_hub
       number: 2
@@ -146,6 +157,91 @@ binary_sensor:
     on_release:
       then:
         - switch.turn_off: circulation_pump
+    on_state:
+      then:
+        - component.update: system_status
+
+  # --- Human-friendly status & alert entities (downstream for Web UI & HA) ---
+  - platform: template
+    name: "Low Water"
+    id: low_water_alert
+    device_class: problem
+    lambda: |-
+      return !id(low_float).has_state() || !id(low_float).state;
+    on_press:
+      then:
+        - logger.log:
+            level: WARN
+            format: "WARNING: Low Water tripped"
+    on_release:
+      then:
+        - logger.log:
+            level: INFO
+            format: "Low Water cleared"
+
+  - platform: template
+    name: "Critical Low Water"
+    id: critical_water_alert
+    device_class: problem
+    lambda: |-
+      return !id(critical_float).has_state() || !id(critical_float).state;
+    on_press:
+      then:
+        - logger.log:
+            level: WARN
+            format: "CRITICAL: Critical Low Water tripped"
+    on_release:
+      then:
+        - logger.log:
+            level: INFO
+            format: "Critical Low Water cleared"
+
+  - platform: template
+    name: "Leak Detected"
+    id: leak_detected_alert
+    device_class: moisture
+    lambda: |-
+      return !id(leak_contact).has_state() || !id(leak_contact).state;
+    on_press:
+      then:
+        - logger.log:
+            level: WARN
+            format: "CRITICAL: Leak Detected tripped"
+    on_release:
+      then:
+        - logger.log:
+            level: INFO
+            format: "Leak Detected cleared"
+
+  - platform: template
+    name: "Water Temperature Alert"
+    id: temp_alert
+    device_class: problem
+    filters:
+      # Ignore initial ~1 s before first DS18B20 conversion completes
+      - delayed_on: 15s
+    lambda: |-
+      float t = id(reservoir_temp).state;
+      return std::isnan(t) || t < 59.0f || t > 80.0f;
+    on_press:
+      then:
+        - logger.log:
+            level: WARN
+            format: "WARNING: Water Temperature Alert (%.1f F)"
+            args: ['id(reservoir_temp).state']
+    on_release:
+      then:
+        - logger.log:
+            level: INFO
+            format: "Water Temperature back in range (%.1f F)"
+            args: ['id(reservoir_temp).state']
+    on_state:
+      then:
+        - component.update: system_status
+
+  - platform: status
+    name: "Controller Status"
+    entity_category: diagnostic
 
 one_wire:
   - platform: gpio
@@ -155,9 +251,59 @@ one_wire:
 sensor:
   - platform: dallas_temp
     name: "Reservoir Temperature"
+    id: reservoir_temp
     one_wire_id: reservoir_bus
     # Verified bench probe address: 0x61000000c7b98928
+    unit_of_measurement: "°F"
+    accuracy_decimals: 1
     update_interval: 30s
+    filters:
+      - lambda: 'return x * (9.0f / 5.0f) + 32.0f;'
+    on_value:
+      then:
+        - component.update: system_status
+
+text_sensor:
+  - platform: template
+    name: "System Status"
+    id: system_status
+    update_interval: 30s
+    lambda: |-
+      std::string crit;
+      std::string warn;
+      auto append = [](std::string &s, const char *msg) {
+        if (!s.empty()) s += ", ";
+        s += msg;
+      };
+      if (!id(leak_contact).has_state() || !id(leak_contact).state)
+        append(crit, "Leak Detected");
+      if (!id(critical_float).has_state() || !id(critical_float).state)
+        append(crit, "Critical Low Water");
+      if (!id(low_float).has_state() || !id(low_float).state)
+        append(warn, "Low Water");
+      if (id(temp_alert).state) {
+        float t = id(reservoir_temp).state;
+        if (std::isnan(t)) {
+          append(warn, "Temp Probe Fault");
+        } else if (t < 59.0f) {
+          append(warn, "Water Temp Low");
+        } else {
+          append(warn, "Water Temp High");
+        }
+      }
+      if (!crit.empty() && !warn.empty())
+        return "CRITICAL: " + crit + " | WARNING: " + warn;
+      if (!crit.empty())
+        return "CRITICAL: " + crit;
+      if (!warn.empty())
+        return "WARNING: " + warn;
+      return std::string("OK");
+    on_value:
+      then:
+        - logger.log:
+            level: INFO
+            format: "System Status: %s"
+            args: ['x.c_str()']
 
 number:
   - platform: template
